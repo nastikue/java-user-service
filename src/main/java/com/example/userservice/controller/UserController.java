@@ -1,8 +1,9 @@
-package com.example.userservice.user;
+package com.example.userservice.controller;
 
-import com.example.userservice.user.dto.CreateUserRequest;
-import com.example.userservice.user.dto.UpdateUserRequest;
-import com.example.userservice.user.dto.UserResponse;
+import com.example.userservice.dto.CreateUserRequest;
+import com.example.userservice.dto.UpdateUserRequest;
+import com.example.userservice.dto.UserResponse;
+import com.example.userservice.service.UserService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -39,7 +40,7 @@ public class UserController {
 
 	@PostMapping
 	@ResponseStatus(HttpStatus.CREATED)
-	public UserResponse create(@Valid @RequestBody CreateUserRequest request) { // explain what request body does
+	public UserResponse create(@Valid @RequestBody CreateUserRequest request) {
 		return userService.create(request);
 	}
 

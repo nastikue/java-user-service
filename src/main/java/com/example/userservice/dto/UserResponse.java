@@ -1,10 +1,10 @@
-package com.example.userservice.user.dto;
+package com.example.userservice.dto;
 
-import com.example.userservice.user.User;
+import com.example.userservice.repository.User;
 
 import java.time.Instant;
 
-public record UserResponse( // (entity  -> json (mapping)) -> service layer
+public record UserResponse(
 		Long id,
 		String name,
 		String email,

@@ -1,8 +1,12 @@
-package com.example.userservice.user;
+package com.example.userservice.service;
 
-import com.example.userservice.user.dto.CreateUserRequest;
-import com.example.userservice.user.dto.UpdateUserRequest;
-import com.example.userservice.user.dto.UserResponse;
+import com.example.userservice.dto.CreateUserRequest;
+import com.example.userservice.dto.UpdateUserRequest;
+import com.example.userservice.dto.UserResponse;
+import com.example.userservice.repository.User;
+import com.example.userservice.repository.UserRepository;
+import com.example.userservice.service.exception.DuplicateEmailException;
+import com.example.userservice.service.exception.UserNotFoundException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 

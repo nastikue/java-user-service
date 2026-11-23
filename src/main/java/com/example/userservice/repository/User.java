@@ -1,4 +1,4 @@
-package com.example.userservice.user;
+package com.example.userservice.repository;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -15,8 +15,7 @@ import jakarta.validation.constraints.Size;
 import java.time.Instant;
 
 @Entity
-@Table(name = "users") // rename as users is reserved keyword in sql
-// move to repository layer
+@Table(name = "users")
 public class User {
 
 	@Id

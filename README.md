@@ -24,14 +24,14 @@ flowchart LR
   UserExceptionHandler -.-> UserController
 ```
 
-| Layer | Responsibility |
-|--------|------------------|
-| `UserController` | HTTP mapping on `/api/users` |
-| `UserService` | Business rules, transactions, DTO mapping |
-| `UserRepository` | Spring Data JPA (`JpaRepository<User, Long>`) |
-| `User` | JPA entity mapped to table `users` |
-| DTOs | Java records for requests and responses; the entity is not exposed directly |
-| `UserExceptionHandler` | Maps domain and validation errors to RFC 7807 `ProblemDetail` responses |
+| Package | Responsibility |
+|---------|------------------|
+| `controller` | `UserController`, `UserExceptionHandler` — HTTP and API error mapping |
+| `service` | `UserService`, `service.exception` — business rules and transactions |
+| `repository` | `UserRepository`, `User` entity — persistence (Spring Data JPA) |
+| `dto` | Request/response records shared by controller and service |
+
+Dependency direction: **controller → service → repository** (DTOs sit beside the layers, not below repository).
 
 ## Domain model
 

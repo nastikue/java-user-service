@@ -1,4 +1,4 @@
-package com.example.userservice.user;
+package com.example.userservice.service.exception;
 
 public class UserNotFoundException extends RuntimeException {
 
