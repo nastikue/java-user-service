@@ -1,6 +1,6 @@
-package com.example.userservice.dto;
+package com.pet.userservice.dto;
 
-import com.example.userservice.repository.User;
+import com.pet.userservice.repository.User;
 
 import java.time.Instant;
 

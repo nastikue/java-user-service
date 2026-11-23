@@ -1,4 +1,4 @@
-package com.example.userservice.controller;
+package com.pet.userservice.controller;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;

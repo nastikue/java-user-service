@@ -1,4 +1,4 @@
-package com.example.userservice.dto;
+package com.pet.userservice.dto;
 
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;

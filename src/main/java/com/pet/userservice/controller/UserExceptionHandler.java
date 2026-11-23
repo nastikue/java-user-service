@@ -1,7 +1,7 @@
-package com.example.userservice.controller;
+package com.pet.userservice.controller;
 
-import com.example.userservice.service.exception.DuplicateEmailException;
-import com.example.userservice.service.exception.UserNotFoundException;
+import com.pet.userservice.service.exception.DuplicateEmailException;
+import com.pet.userservice.service.exception.UserNotFoundException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
 import org.springframework.web.bind.MethodArgumentNotValidException;

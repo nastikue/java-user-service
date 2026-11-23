@@ -1,4 +1,4 @@
-package com.example.userservice.repository;
+package com.pet.userservice.repository;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;

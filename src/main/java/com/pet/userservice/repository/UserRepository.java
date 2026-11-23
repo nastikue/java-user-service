@@ -1,4 +1,4 @@
-package com.example.userservice.repository;
+package com.pet.userservice.repository;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 

@@ -1,4 +1,4 @@
-package com.example.userservice.service.exception;
+package com.pet.userservice.service.exception;
 
 public class DuplicateEmailException extends RuntimeException {
 

@@ -1,9 +1,9 @@
-package com.example.userservice.controller;
+package com.pet.userservice.controller;
 
-import com.example.userservice.dto.CreateUserRequest;
-import com.example.userservice.dto.UpdateUserRequest;
-import com.example.userservice.dto.UserResponse;
-import com.example.userservice.service.UserService;
+import com.pet.userservice.dto.CreateUserRequest;
+import com.pet.userservice.dto.UpdateUserRequest;
+import com.pet.userservice.dto.UserResponse;
+import com.pet.userservice.service.UserService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.DeleteMapping;
