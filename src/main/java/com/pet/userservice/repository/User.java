@@ -1,15 +1,22 @@
 package com.pet.userservice.repository;
 
+import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.OneToOne;
 import jakarta.persistence.PrePersist;
 import jakarta.persistence.PreUpdate;
 import jakarta.persistence.Table;
 import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 
 import java.time.Instant;
@@ -24,14 +31,29 @@ public class User {
 	private Long id;
 
 	@NotBlank
-	@Size(max = 100)
-	@Column(nullable = false, length = 100)
-	private String name;
+	@Size(max = 50)
+	@Column(nullable = false, length = 50)
+	private String firstName;
+
+	@NotBlank
+	@Size(max = 50)
+	@Column(nullable = false, length = 50)
+	private String lastName;
 
 	@NotBlank
 	@Email
 	@Column(nullable = false, unique = true)
 	private String email;
+
+	@NotNull
+	@Min(0)
+	@Max(150)
+	@Column(nullable = false)
+	private Integer age;
+
+	@OneToOne(cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
+	@JoinColumn(name = "address_id", nullable = false)
+	private Address address;
 
 	@Column(nullable = false, updatable = false)
 	private Instant createdAt;
@@ -42,9 +64,12 @@ public class User {
 	protected User() {
 	}
 
-	public User(String name, String email) {
-		this.name = name;
+	public User(String firstName, String lastName, String email, Integer age, Address address) {
+		this.firstName = firstName;
+		this.lastName = lastName;
 		this.email = email;
+		this.age = age;
+		this.address = address;
 	}
 
 	@PrePersist
@@ -63,12 +88,20 @@ public class User {
 		return id;
 	}
 
-	public String getName() {
-		return name;
+	public String getFirstName() {
+		return firstName;
 	}
 
-	public void setName(String name) {
-		this.name = name;
+	public void setFirstName(String firstName) {
+		this.firstName = firstName;
+	}
+
+	public String getLastName() {
+		return lastName;
+	}
+
+	public void setLastName(String lastName) {
+		this.lastName = lastName;
 	}
 
 	public String getEmail() {
@@ -77,6 +110,22 @@ public class User {
 
 	public void setEmail(String email) {
 		this.email = email;
+	}
+
+	public Integer getAge() {
+		return age;
+	}
+
+	public void setAge(Integer age) {
+		this.age = age;
+	}
+
+	public Address getAddress() {
+		return address;
+	}
+
+	public void setAddress(Address address) {
+		this.address = address;
 	}
 
 	public Instant getCreatedAt() {

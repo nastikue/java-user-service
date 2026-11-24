@@ -6,16 +6,22 @@ import java.time.Instant;
 
 public record UserResponse(
 		Long id,
-		String name,
+		String firstName,
+		String lastName,
 		String email,
+		Integer age,
+		AddressResponse address,
 		Instant createdAt,
 		Instant updatedAt) {
 
 	public static UserResponse from(User user) {
 		return new UserResponse(
 				user.getId(),
-				user.getName(),
+				user.getFirstName(),
+				user.getLastName(),
 				user.getEmail(),
+				user.getAge(),
+				AddressResponse.from(user.getAddress()),
 				user.getCreatedAt(),
 				user.getUpdatedAt());
 	}

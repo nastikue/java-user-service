@@ -27,15 +27,30 @@ class UserControllerIntegrationTest {
 		mockMvc.perform(post("/api/users")
 						.contentType(MediaType.APPLICATION_JSON)
 						.content("""
-								{"name":"Jane Doe","email":"jane@example.com"}
+								{
+								  "firstName": "Jane",
+								  "lastName": "Doe",
+								  "email": "jane@example.com",
+								  "age": 30,
+								  "address": {
+								    "street": "123 Main St",
+								    "city": "Kyiv",
+								    "stateOrRegion": "Kyiv Oblast",
+								    "postalCode": "01001",
+								    "country": "Ukraine"
+								  }
+								}
 								"""))
 				.andExpect(status().isCreated())
-				.andExpect(jsonPath("$.name", is("Jane Doe")))
-				.andExpect(jsonPath("$.email", is("jane@example.com")));
+				.andExpect(jsonPath("$.firstName", is("Jane")))
+				.andExpect(jsonPath("$.lastName", is("Doe")))
+				.andExpect(jsonPath("$.email", is("jane@example.com")))
+				.andExpect(jsonPath("$.address.city", is("Kyiv")));
 
 		mockMvc.perform(get("/api/users"))
 				.andExpect(status().isOk())
-				.andExpect(jsonPath("$[0].email", is("jane@example.com")));
+				.andExpect(jsonPath("$[0].email", is("jane@example.com")))
+				.andExpect(jsonPath("$[0].address.country", is("Ukraine")));
 	}
 
 }

@@ -1,6 +1,6 @@
 # user-service
 
-A small **Spring Boot** REST API that manages users (name and email). The app uses a classic **controller → service → repository** layout, persists data with **JPA and H2**, and exposes JSON under `/api/users`.
+A small **Spring Boot** REST API that manages users (name, email, age, and address). The app uses a classic **controller → service → repository** layout, persists data with **JPA and H2**, and exposes JSON under `/api/users`.
 
 # Getting Started
 
@@ -42,21 +42,18 @@ flowchart LR
 |---------|------------------|
 | `controller` | `UserController`, `UserExceptionHandler` — HTTP and API error mapping |
 | `service` | `UserService`, `service.exception` — business rules and transactions |
-| `repository` | `UserRepository`, `User` entity — persistence (Spring Data JPA) |
+| `repository` | `UserRepository`, `User`, `Address` entities — persistence (Spring Data JPA) |
 | `dto` | Request/response records shared by controller and service |
 
 Dependency direction: **controller → service → repository** (DTOs sit beside the layers, not below repository).
 
 ## Domain model
 
-The `User` entity includes:
+The `User` entity includes `firstName`, `lastName`, `email`, `age`, a lazy `@OneToOne` to `Address`, and audit timestamps (`createdAt` / `updatedAt`).
 
-- `id` — auto-generated identity
-- `name` — required, maximum 100 characters
-- `email` — required, unique in the database
-- `createdAt` / `updatedAt` — set via `@PrePersist` and `@PreUpdate`
+`Address` is stored in `app_address` (street, city, state/region, postal code, country).
 
-A protected no-args constructor supports JPA; a two-argument constructor is used when creating users in the service.
+**N+1 avoidance:** `address` is `FetchType.LAZY`. `UserRepository.findAll()` and `findById()` use `@EntityGraph(attributePaths = "address")` so listing or loading a user fetches addresses in the same query (join), not one query per row.
 
 ## REST API
 
@@ -70,9 +67,9 @@ Base URL: `http://localhost:8080/api/users`
 | `PUT` | `/api/users/{id}` | 200 / 404 | Update (`UpdateUserRequest`) |
 | `DELETE` | `/api/users/{id}` | 204 / 404 | Delete by id |
 
-`UserResponse` includes `id`, `name`, `email`, `createdAt`, and `updatedAt`.
+`UserResponse` includes user fields plus a nested `address` object.
 
-Create and update bodies are validated (`@Valid`): non-blank name (max 100), valid email format.
+Create and update bodies are validated (`@Valid`): names, email, age (0–150), and nested address fields.
 
 ## Business rules
 

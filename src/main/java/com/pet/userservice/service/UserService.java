@@ -39,7 +39,12 @@ public class UserService {
 		if (userRepository.existsByEmailIgnoreCase(request.email())) {
 			throw new DuplicateEmailException(request.email());
 		}
-		User user = new User(request.name(), request.email());
+		User user = new User(
+				request.firstName(),
+				request.lastName(),
+				request.email(),
+				request.age(),
+				request.address().toEntity());
 		return UserResponse.from(userRepository.save(user));
 	}
 
@@ -51,8 +56,11 @@ public class UserService {
 				&& userRepository.existsByEmailIgnoreCase(request.email())) {
 			throw new DuplicateEmailException(request.email());
 		}
-		user.setName(request.name());
+		user.setFirstName(request.firstName());
+		user.setLastName(request.lastName());
 		user.setEmail(request.email());
+		user.setAge(request.age());
+		request.address().applyTo(user.getAddress());
 		return UserResponse.from(user);
 	}
 
