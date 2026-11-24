@@ -2,6 +2,20 @@
 
 A small **Spring Boot** REST API that manages users (name and email). The app uses a classic **controller → service → repository** layout, persists data with **JPA and H2**, and exposes JSON under `/api/users`.
 
+# Getting Started
+
+### Reference Documentation
+For further reference, please consider the following sections:
+
+* [Official Gradle documentation](https://docs.gradle.org)
+* [Spring Boot Gradle Plugin Reference Guide](https://docs.spring.io/spring-boot/4.2.0/gradle-plugin)
+* [Create an OCI image](https://docs.spring.io/spring-boot/4.2.0/gradle-plugin/packaging-oci-image.html)
+
+### Additional Links
+These additional references should also help you:
+
+* [Gradle Build Scans – insights for your project's build](https://scans.gradle.com#gradle)
+
 ## Tech stack
 
 | Piece | Choice |
@@ -94,16 +108,16 @@ Email uniqueness is enforced in application code (case-insensitive) and with a u
 
 ## Running the application
 
-Change into the project directory first (`user-service`); the wrapper is only there, not in the parent `java` folder.
+Change into the project directory first (`java-user-service`); the wrapper is only there, not in the parent `java` folder.
 
 **Git Bash, WSL, macOS, Linux** — use the shell wrapper (do not type bare `gradlew.bat` in bash):
 
 ```bash
-cd user-service
+cd java-user-service
 ./gradlew bootRun
 ```
 
-**Windows PowerShell or CMD** — from `user-service`:
+**Windows PowerShell or CMD** — from `java-user-service`:
 
 ```bat
 .\gradlew.bat bootRun
@@ -112,6 +126,18 @@ cd user-service
 If bash says `command not found` for `gradlew.bat`, you are usually in the wrong directory or omitted `./` / `.\` before the script name.
 
 Data survives restarts in `./data/userdb` because of the file datasource.
+
+
+### Check server is running
+
+```bash
+curl http://localhost:8080/api/users
+```
+
+You should get [] or a JSON list of users (HTTP 200).
+- API: http://localhost:8080/api/users
+- H2 console: http://localhost:8080/h2-console (JDBC URL: jdbc:h2:file:./data/userdb, user sa, empty password)
+
 
 ## Tests
 
