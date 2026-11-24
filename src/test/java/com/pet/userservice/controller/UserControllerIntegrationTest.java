@@ -31,7 +31,7 @@ class UserControllerIntegrationTest {
 								  "firstName": "Jane",
 								  "lastName": "Doe",
 								  "email": "jane@example.com",
-								  "age": 30,
+								  "birthDate": "1994-11-24",
 								  "address": {
 								    "street": "123 Main St",
 								    "city": "Kyiv",
@@ -45,6 +45,7 @@ class UserControllerIntegrationTest {
 				.andExpect(jsonPath("$.firstName", is("Jane")))
 				.andExpect(jsonPath("$.lastName", is("Doe")))
 				.andExpect(jsonPath("$.email", is("jane@example.com")))
+				.andExpect(jsonPath("$.birthDate", is("1994-11-24")))
 				.andExpect(jsonPath("$.address.city", is("Kyiv")));
 
 		mockMvc.perform(get("/api/users"))

@@ -13,13 +13,13 @@ import jakarta.persistence.PrePersist;
 import jakarta.persistence.PreUpdate;
 import jakarta.persistence.Table;
 import jakarta.validation.constraints.Email;
-import jakarta.validation.constraints.Max;
-import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.PastOrPresent;
 import jakarta.validation.constraints.Size;
 
 import java.time.Instant;
+import java.time.LocalDate;
 
 // Table name "app_users" instead of "users" — USER/USERS are reserved in many databases.
 @Entity
@@ -45,11 +45,11 @@ public class User {
 	@Column(nullable = false, unique = true)
 	private String email;
 
+	// birthDate is source of truth; age is derived when exposing the API (see UserResponse).
 	@NotNull
-	@Min(0)
-	@Max(150)
+	@PastOrPresent
 	@Column(nullable = false)
-	private Integer age;
+	private LocalDate birthDate;
 
 	// LAZY: do not always join address when a User is loaded (e.g. existsByEmail only needs columns on app_users).
 	// Without LAZY, some paths still pull address; when LAZY and we map address in the API, a naive findAll() causes N+1
@@ -67,11 +67,11 @@ public class User {
 	protected User() {
 	}
 
-	public User(String firstName, String lastName, String email, Integer age, Address address) {
+	public User(String firstName, String lastName, String email, LocalDate birthDate, Address address) {
 		this.firstName = firstName;
 		this.lastName = lastName;
 		this.email = email;
-		this.age = age;
+		this.birthDate = birthDate;
 		this.address = address;
 	}
 
@@ -115,12 +115,12 @@ public class User {
 		this.email = email;
 	}
 
-	public Integer getAge() {
-		return age;
+	public LocalDate getBirthDate() {
+		return birthDate;
 	}
 
-	public void setAge(Integer age) {
-		this.age = age;
+	public void setBirthDate(LocalDate birthDate) {
+		this.birthDate = birthDate;
 	}
 
 	public Address getAddress() {

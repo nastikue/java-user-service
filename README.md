@@ -1,6 +1,6 @@
 # user-service
 
-A small **Spring Boot** REST API that manages users (name, email, age, and address). The app uses a classic **controller → service → repository** layout, persists data with **JPA and H2**, and exposes JSON under `/api/users`.
+A small **Spring Boot** REST API that manages users (name, email, birth date, and address). The app uses a classic **controller → service → repository** layout, persists data with **JPA and H2**, and exposes JSON under `/api/users`.
 
 # Getting Started
 
@@ -49,7 +49,7 @@ Dependency direction: **controller → service → repository** (DTOs sit beside
 
 ## Domain model
 
-The `User` entity includes `firstName`, `lastName`, `email`, `age`, a lazy `@OneToOne` to `Address`, and audit timestamps (`createdAt` / `updatedAt`).
+The `User` entity includes `firstName`, `lastName`, `email`, `birthDate` (persisted), a lazy `@OneToOne` to `Address`, and audit timestamps (`createdAt` / `updatedAt`). API responses add **`age`** as a calculated field from `birthDate`, not stored in the database.
 
 `Address` is stored in `app_address` (street, city, state/region, postal code, country).
 
@@ -69,7 +69,7 @@ Base URL: `http://localhost:8080/api/users`
 
 `UserResponse` includes user fields plus a nested `address` object.
 
-Create and update bodies are validated (`@Valid`): names, email, age (0–150), and nested address fields.
+Create and update bodies are validated (`@Valid`): names, email, `birthDate` (not in the future), and nested address fields.
 
 ## Business rules
 

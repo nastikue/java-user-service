@@ -43,7 +43,7 @@ public class UserService {
 				request.firstName(),
 				request.lastName(),
 				request.email(),
-				request.age(),
+				request.birthDate(),
 				request.address().toEntity());
 		return UserResponse.from(userRepository.save(user));
 	}
@@ -59,7 +59,7 @@ public class UserService {
 		user.setFirstName(request.firstName());
 		user.setLastName(request.lastName());
 		user.setEmail(request.email());
-		user.setAge(request.age());
+		user.setBirthDate(request.birthDate());
 		request.address().applyTo(user.getAddress());
 		return UserResponse.from(user);
 	}
