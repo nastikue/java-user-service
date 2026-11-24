@@ -34,7 +34,7 @@ flowchart LR
   Client --> UserController
   UserController --> UserService
   UserService --> UserRepository
-  UserRepository --> H2[(H2 / users table)]
+  UserRepository --> H2[(H2 / app_users table)]
   UserExceptionHandler -.-> UserController
 ```
 

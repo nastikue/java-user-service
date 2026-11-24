@@ -14,8 +14,9 @@ import jakarta.validation.constraints.Size;
 
 import java.time.Instant;
 
+// Table name "app_users" instead of "users" — USER/USERS are reserved in many databases.
 @Entity
-@Table(name = "users")
+@Table(name = "app_users")
 public class User {
 
 	@Id
