@@ -51,6 +51,9 @@ public class User {
 	@Column(nullable = false)
 	private Integer age;
 
+	// LAZY: do not always join address when a User is loaded (e.g. existsByEmail only needs columns on app_users).
+	// Without LAZY, some paths still pull address; when LAZY and we map address in the API, a naive findAll() causes N+1
+	// (1 query for users + 1 per user for address). Load paths that need address use @EntityGraph on UserRepository.
 	@OneToOne(cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
 	@JoinColumn(name = "address_id", nullable = false)
 	private Address address;

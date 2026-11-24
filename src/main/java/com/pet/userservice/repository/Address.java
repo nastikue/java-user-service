@@ -9,6 +9,7 @@ import jakarta.persistence.Table;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 
+// Rows are owned by User (FK address_id). Loaded eagerly only where UserRepository applies @EntityGraph("address").
 @Entity
 @Table(name = "app_address")
 public class Address {

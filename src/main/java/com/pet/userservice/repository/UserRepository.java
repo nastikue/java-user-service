@@ -8,6 +8,7 @@ import java.util.Optional;
 
 public interface UserRepository extends JpaRepository<User, Long> {
 
+	// EntityGraph: one SQL with JOIN to app_address for list/get endpoints — pairs with LAZY on User.address (avoids N+1).
 	@EntityGraph(attributePaths = "address")
 	@Override
 	List<User> findAll();
