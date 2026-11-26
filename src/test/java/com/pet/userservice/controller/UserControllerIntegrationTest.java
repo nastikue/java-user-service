@@ -37,7 +37,7 @@ class UserControllerIntegrationTest {
 								    "city": "Kyiv",
 								    "stateOrRegion": "Kyiv Oblast",
 								    "postalCode": "01001",
-								    "country": "Ukraine"
+								    "country": "UA"
 								  }
 								}
 								"""))
@@ -51,7 +51,8 @@ class UserControllerIntegrationTest {
 		mockMvc.perform(get("/api/users"))
 				.andExpect(status().isOk())
 				.andExpect(jsonPath("$[0].email", is("jane@example.com")))
-				.andExpect(jsonPath("$[0].address.country", is("Ukraine")));
+				.andExpect(jsonPath("$[0].address.countryCode", is("UA")))
+				.andExpect(jsonPath("$[0].address.countryName", is("Ukraine")));
 	}
 
 }

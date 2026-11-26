@@ -51,7 +51,9 @@ Dependency direction: **controller → service → repository** (DTOs sit beside
 
 The `User` entity includes `firstName`, `lastName`, `email`, `birthDate` (persisted), a lazy `@OneToOne` to `Address`, and audit timestamps (`createdAt` / `updatedAt`). 
 
-`Address` is stored in `user_address` (street, city, state/region, postal code, country).
+`Address` is stored in `user_address` (street, city, state/region, postal code, ISO **country** code).
+
+**Countries:** The `country` table is synced from [REST Countries](https://restcountries.com) on startup and daily at 00:00 UTC (`app.countries.sync` in `application.yml`). Address `country` must be a known **ISO 3166-1 alpha-2** code (e.g. `UA`). Responses include `countryCode` and `countryName`.
 
 **N+1 avoidance:** `address` is `FetchType.LAZY`. `UserRepository.findAll()` and `findById()` use `@EntityGraph(attributePaths = "address")` so listing or loading a user fetches addresses in the same query (join), not one query per row.
 
@@ -157,7 +159,7 @@ Use a **unique** `email` on each create. On success the API returns **201** with
     "city": "Kyiv",
     "stateOrRegion": "Kyiv Oblast",
     "postalCode": "01001",
-    "country": "Ukraine"
+    "country": "UA"
   }
 }
 ```
@@ -179,7 +181,7 @@ curl -X POST http://localhost:8080/api/users \
       "city": "Kyiv",
       "stateOrRegion": "Kyiv Oblast",
       "postalCode": "01001",
-      "country": "Ukraine"
+      "country": "UA"
     }
   }'
 ```
@@ -195,7 +197,7 @@ curl http://localhost:8080/api/users
 Use one line (CMD does not handle multi-line `-d` the same way as Bash):
 
 ```bat
-curl -X POST http://localhost:8080/api/users -H "Content-Type: application/json" -d "{\"firstName\":\"Jane\",\"lastName\":\"Doe\",\"email\":\"jane@example.com\",\"birthDate\":\"1994-11-24\",\"address\":{\"street\":\"123 Main St\",\"city\":\"Kyiv\",\"stateOrRegion\":\"Kyiv Oblast\",\"postalCode\":\"01001\",\"country\":\"Ukraine\"}}"
+curl -X POST http://localhost:8080/api/users -H "Content-Type: application/json" -d "{\"firstName\":\"Jane\",\"lastName\":\"Doe\",\"email\":\"jane@example.com\",\"birthDate\":\"1994-11-24\",\"address\":{\"street\":\"123 Main St\",\"city\":\"Kyiv\",\"stateOrRegion\":\"Kyiv Oblast\",\"postalCode\":\"01001\",\"country\":\"UA\"}}"
 ```
 
 ### Windows PowerShell
@@ -213,7 +215,7 @@ $body = @{
     city          = "Kyiv"
     stateOrRegion = "Kyiv Oblast"
     postalCode    = "01001"
-    country       = "Ukraine"
+    country       = "UA"
   }
 } | ConvertTo-Json -Depth 3
 
@@ -233,7 +235,7 @@ Invoke-RestMethod http://localhost:8080/api/users
 |-------------|----------------|
 | Connection refused | App not running or wrong port |
 | **409** | Email already registered — use another `email` |
-| **400** | Validation failed (bad email, `birthDate` in the future, missing address fields) |
+| **400** | Validation failed (bad email, `birthDate` in the future, missing address fields, unknown country code) |
 
 ## Tests
 

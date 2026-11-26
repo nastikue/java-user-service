@@ -12,5 +12,8 @@ public record AddressRequest(
 		@Size(min = PostalCodeFormat.MIN_LENGTH, max = PostalCodeFormat.MAX_LENGTH)
 		@Pattern(regexp = PostalCodeFormat.REGEXP, message = PostalCodeFormat.MESSAGE)
 		String postalCode,
-		@NotBlank @Size(max = 100) String country) {
+		@NotBlank
+		@Size(min = CountryCodeFormat.LENGTH, max = CountryCodeFormat.LENGTH)
+		@Pattern(regexp = CountryCodeFormat.REGEXP, message = CountryCodeFormat.MESSAGE)
+		String country) {
 }

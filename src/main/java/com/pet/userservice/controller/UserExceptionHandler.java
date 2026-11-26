@@ -1,6 +1,7 @@
 package com.pet.userservice.controller;
 
 import com.pet.userservice.service.exception.DuplicateEmailException;
+import com.pet.userservice.service.exception.InvalidCountryException;
 import com.pet.userservice.service.exception.UserNotFoundException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
@@ -19,6 +20,11 @@ public class UserExceptionHandler {
 	@ExceptionHandler(DuplicateEmailException.class)
 	public ProblemDetail handleDuplicate(DuplicateEmailException ex) {
 		return ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, ex.getMessage());
+	}
+
+	@ExceptionHandler(InvalidCountryException.class)
+	public ProblemDetail handleInvalidCountry(InvalidCountryException ex) {
+		return ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, ex.getMessage());
 	}
 
 	@ExceptionHandler(MethodArgumentNotValidException.class)

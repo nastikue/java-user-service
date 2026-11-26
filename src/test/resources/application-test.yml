@@ -7,3 +7,9 @@ spring:
   jpa:
     hibernate:
       ddl-auto: create-drop
+
+app:
+  countries:
+    sync:
+      on-startup: false
+      schedule-enabled: false

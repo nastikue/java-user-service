@@ -22,3 +22,11 @@ spring:
 
 server:
   port: 8080
+
+app:
+  countries:
+    api-url: https://restcountries.com/v3.1/all?fields=name,cca2,cca3
+    sync:
+      on-startup: true
+      schedule-enabled: true
+      schedule-cron: "0 0 0 * * *"

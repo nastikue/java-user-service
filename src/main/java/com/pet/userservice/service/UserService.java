@@ -18,10 +18,15 @@ public class UserService {
 
 	private final UserRepository userRepository;
 	private final UserMapper userMapper;
+	private final CountryValidationService countryValidationService;
 
-	public UserService(UserRepository userRepository, UserMapper userMapper) {
+	public UserService(
+			UserRepository userRepository,
+			UserMapper userMapper,
+			CountryValidationService countryValidationService) {
 		this.userRepository = userRepository;
 		this.userMapper = userMapper;
+		this.countryValidationService = countryValidationService;
 	}
 
 	public List<UserResponse> findAll() {
@@ -42,6 +47,7 @@ public class UserService {
 		if (userRepository.existsByEmailIgnoreCase(userData.email())) {
 			throw new DuplicateEmailException(userData.email());
 		}
+		countryValidationService.requireKnownCountry(userData.address());
 		User user = userMapper.toNewUser(userData);
 		User saved = userRepository.save(user);
 		return userMapper.toResponse(saved);
@@ -56,6 +62,7 @@ public class UserService {
 				&& userRepository.existsByEmailIgnoreCase(userData.email())) {
 			throw new DuplicateEmailException(userData.email());
 		}
+		countryValidationService.requireKnownCountry(userData.address());
 		userMapper.applyUpdate(user, userData);
 		return userMapper.toResponse(user);
 	}

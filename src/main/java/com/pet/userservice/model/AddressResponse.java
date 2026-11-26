@@ -6,5 +6,6 @@ public record AddressResponse(
 		String city,
 		String stateOrRegion,
 		String postalCode,
-		String country) {
+		String countryCode,
+		String countryName) {
 }

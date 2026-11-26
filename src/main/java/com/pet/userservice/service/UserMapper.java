@@ -6,11 +6,18 @@ import com.pet.userservice.model.CreateUserRequest;
 import com.pet.userservice.model.UpdateUserRequest;
 import com.pet.userservice.model.UserResponse;
 import com.pet.userservice.repository.Address;
+import com.pet.userservice.repository.CountryRepository;
 import com.pet.userservice.repository.User;
 import org.springframework.stereotype.Component;
 
 @Component
 public class UserMapper {
+
+	private final CountryRepository countryRepository;
+
+	public UserMapper(CountryRepository countryRepository) {
+		this.countryRepository = countryRepository;
+	}
 
 	public User toNewUser(CreateUserRequest request) {
 		return new User(
@@ -47,7 +54,7 @@ public class UserMapper {
 				request.city(),
 				request.stateOrRegion(),
 				request.postalCode(),
-				request.country());
+				request.country().toUpperCase());
 	}
 
 	private void applyAddress(AddressRequest request, Address address) {
@@ -55,17 +62,22 @@ public class UserMapper {
 		address.setCity(request.city());
 		address.setStateOrRegion(request.stateOrRegion());
 		address.setPostalCode(request.postalCode());
-		address.setCountry(request.country());
+		address.setCountry(request.country().toUpperCase());
 	}
 
 	private AddressResponse toAddressResponse(Address address) {
+		String code = address.getCountry();
+		String name = countryRepository.findById(code)
+				.map(c -> c.getName())
+				.orElse(code);
 		return new AddressResponse(
 				address.getId(),
 				address.getStreet(),
 				address.getCity(),
 				address.getStateOrRegion(),
 				address.getPostalCode(),
-				address.getCountry());
+				code,
+				name);
 	}
 
 }
