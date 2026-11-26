@@ -43,7 +43,7 @@ flowchart LR
 | `controller` | `UserController`, `UserExceptionHandler` — HTTP and API error mapping |
 | `service` | `UserService`, `service.exception` — business rules and transactions |
 | `repository` | `UserRepository`, `User`, `Address` entities — persistence (Spring Data JPA) |
-| `dto` | Request/response records shared by controller and service |
+| `model` | Request/response records shared by controller and service |
 
 Dependency direction: **controller → service → repository** (DTOs sit beside the layers, not below repository).
 
@@ -125,16 +125,115 @@ If bash says `command not found` for `gradlew.bat`, you are usually in the wrong
 Data survives restarts in `./data/userdb` because of the file datasource.
 
 
-### Check server is running
+### Check the server is running
+
+In a **second** terminal (keep `bootRun` running in the first):
 
 ```bash
 curl http://localhost:8080/api/users
 ```
 
-You should get [] or a JSON list of users (HTTP 200).
-- API: http://localhost:8080/api/users
-- H2 console: http://localhost:8080/h2-console (JDBC URL: jdbc:h2:file:./data/userdb, user sa, empty password)
+You should get `[]` or a JSON list of users (HTTP 200).
 
+- API: http://localhost:8080/api/users
+- H2 console: http://localhost:8080/h2-console (JDBC URL: `jdbc:h2:file:./data/userdb`, user `sa`, empty password)
+
+## Creating users from the terminal
+
+Start the app with `bootRun`, then create a user with **POST** `http://localhost:8080/api/users` and `Content-Type: application/json`.
+
+Use a **unique** `email` on each create. On success the API returns **201** with `id`, `birthDate`, computed `age`, nested `address`, and timestamps.
+
+### Request body (reference)
+
+```json
+{
+  "firstName": "Jane",
+  "lastName": "Doe",
+  "email": "jane@example.com",
+  "birthDate": "1994-11-24",
+  "address": {
+    "street": "123 Main St",
+    "city": "Kyiv",
+    "stateOrRegion": "Kyiv Oblast",
+    "postalCode": "01001",
+    "country": "Ukraine"
+  }
+}
+```
+
+`birthDate` is ISO-8601 (`YYYY-MM-DD`). `stateOrRegion` may be omitted or set to `null` if not used.
+
+### Git Bash, WSL, macOS, Linux
+
+```bash
+curl -X POST http://localhost:8080/api/users \
+  -H "Content-Type: application/json" \
+  -d '{
+    "firstName": "Jane",
+    "lastName": "Doe",
+    "email": "jane@example.com",
+    "birthDate": "1994-11-24",
+    "address": {
+      "street": "123 Main St",
+      "city": "Kyiv",
+      "stateOrRegion": "Kyiv Oblast",
+      "postalCode": "01001",
+      "country": "Ukraine"
+    }
+  }'
+```
+
+List users:
+
+```bash
+curl http://localhost:8080/api/users
+```
+
+### Windows CMD
+
+Use one line (CMD does not handle multi-line `-d` the same way as Bash):
+
+```bat
+curl -X POST http://localhost:8080/api/users -H "Content-Type: application/json" -d "{\"firstName\":\"Jane\",\"lastName\":\"Doe\",\"email\":\"jane@example.com\",\"birthDate\":\"1994-11-24\",\"address\":{\"street\":\"123 Main St\",\"city\":\"Kyiv\",\"stateOrRegion\":\"Kyiv Oblast\",\"postalCode\":\"01001\",\"country\":\"Ukraine\"}}"
+```
+
+### Windows PowerShell
+
+In PowerShell, `curl` is often an alias for `Invoke-WebRequest`. Use **`curl.exe`** for the same syntax as above, or:
+
+```powershell
+$body = @{
+  firstName = "Jane"
+  lastName  = "Doe"
+  email     = "jane@example.com"
+  birthDate = "1994-11-24"
+  address   = @{
+    street        = "123 Main St"
+    city          = "Kyiv"
+    stateOrRegion = "Kyiv Oblast"
+    postalCode    = "01001"
+    country       = "Ukraine"
+  }
+} | ConvertTo-Json -Depth 3
+
+Invoke-RestMethod -Method Post -Uri http://localhost:8080/api/users `
+  -ContentType "application/json" -Body $body
+```
+
+List users:
+
+```powershell
+Invoke-RestMethod http://localhost:8080/api/users
+```
+
+### Common errors
+
+| HTTP status | Typical cause |
+|-------------|----------------|
+| Connection refused | App not running or wrong port |
+| **409** | Email already registered — use another `email` |
+| **400** | Validation failed (bad email, `birthDate` in the future, missing address fields) |
 
 ## Tests
 
