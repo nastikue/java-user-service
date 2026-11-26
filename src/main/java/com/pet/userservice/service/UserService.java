@@ -1,8 +1,8 @@
 package com.pet.userservice.service;
 
-import com.pet.userservice.dto.CreateUserRequest;
-import com.pet.userservice.dto.UpdateUserRequest;
-import com.pet.userservice.dto.UserResponse;
+import com.pet.userservice.model.CreateUserRequest;
+import com.pet.userservice.model.UpdateUserRequest;
+import com.pet.userservice.model.UserResponse;
 import com.pet.userservice.repository.User;
 import com.pet.userservice.repository.UserRepository;
 import com.pet.userservice.service.exception.DuplicateEmailException;

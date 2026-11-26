@@ -1,4 +1,4 @@
-package com.pet.userservice.dto;
+package com.pet.userservice.model;
 
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Email;
@@ -9,7 +9,7 @@ import jakarta.validation.constraints.Size;
 
 import java.time.LocalDate;
 
-public record CreateUserRequest(
+public record UpdateUserRequest(
 		@NotBlank @Size(max = 50) String firstName,
 		@NotBlank @Size(max = 50) String lastName,
 		@NotBlank @Email String email,

@@ -1,4 +1,4 @@
-package com.pet.userservice.dto;
+package com.pet.userservice.model;
 
 import com.pet.userservice.repository.User;
 

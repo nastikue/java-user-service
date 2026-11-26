@@ -1,8 +1,8 @@
 package com.pet.userservice.controller;
 
-import com.pet.userservice.dto.CreateUserRequest;
-import com.pet.userservice.dto.UpdateUserRequest;
-import com.pet.userservice.dto.UserResponse;
+import com.pet.userservice.model.CreateUserRequest;
+import com.pet.userservice.model.UpdateUserRequest;
+import com.pet.userservice.model.UserResponse;
 import com.pet.userservice.service.UserService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;

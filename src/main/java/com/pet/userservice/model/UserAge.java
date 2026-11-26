@@ -1,4 +1,4 @@
-package com.pet.userservice.dto;
+package com.pet.userservice.model;
 
 import java.time.LocalDate;
 import java.time.Period;
