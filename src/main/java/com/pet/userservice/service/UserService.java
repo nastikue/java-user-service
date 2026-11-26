@@ -17,52 +17,47 @@ import java.util.List;
 public class UserService {
 
 	private final UserRepository userRepository;
+	private final UserMapper userMapper;
 
-	public UserService(UserRepository userRepository) {
+	public UserService(UserRepository userRepository, UserMapper userMapper) {
 		this.userRepository = userRepository;
+		this.userMapper = userMapper;
 	}
 
 	public List<UserResponse> findAll() {
 		return userRepository.findAll().stream()
-				.map(UserResponse::from) //  user -> UserResponse.from(user)
+				.map(userMapper::toResponse) //  user -> UserResponse.from(user)
 				.toList();
 	}
 
 	public UserResponse findById(Long id) {
 		return userRepository.findById(id)
-				.map(UserResponse::from)
+				.map(userMapper::toResponse)
 				.orElseThrow(() -> new UserNotFoundException(id));
 	}
 
+	// fix: wrong approach; service level mediator (not ok that controller knows about repository and vice versa)
 	@Transactional
-	public UserResponse create(CreateUserRequest request) { // renaming (not a simple request)
-		if (userRepository.existsByEmailIgnoreCase(request.email())) {
-			throw new DuplicateEmailException(request.email());
+	public UserResponse create(CreateUserRequest userData) { // renaming (not a simple request)
+		if (userRepository.existsByEmailIgnoreCase(userData.email())) {
+			throw new DuplicateEmailException(userData.email());
 		}
-		User user = new User(
-				request.firstName(),
-				request.lastName(),
-				request.email(),
-				request.birthDate(),
-				request.address().toEntity());
-		return UserResponse.from(userRepository.save(user)); // wrong approach; service level mediator (not ok that controller knows about repository and vice versa)
+		User user = userMapper.toNewUser(userData);
+		User saved = userRepository.save(user);
+		return userMapper.toResponse(saved);
 	}
 
 	// optimistic / pessimistic locking - read
 	@Transactional
-	public UserResponse update(Long id, UpdateUserRequest request) {
+	public UserResponse update(Long id, UpdateUserRequest userData) {
 		User user = userRepository.findById(id)
 				.orElseThrow(() -> new UserNotFoundException(id));
-		if (!user.getEmail().equalsIgnoreCase(request.email())
-				&& userRepository.existsByEmailIgnoreCase(request.email())) {
-			throw new DuplicateEmailException(request.email());
+		if (!user.getEmail().equalsIgnoreCase(userData.email())
+				&& userRepository.existsByEmailIgnoreCase(userData.email())) {
+			throw new DuplicateEmailException(userData.email());
 		}
-		user.setFirstName(request.firstName());
-		user.setLastName(request.lastName());
-		user.setEmail(request.email());
-		user.setBirthDate(request.birthDate());
-		request.address().applyTo(user.getAddress());
-		return UserResponse.from(user);
+		userMapper.applyUpdate(user, userData);
+		return userMapper.toResponse(user);
 	}
 
 	@Transactional

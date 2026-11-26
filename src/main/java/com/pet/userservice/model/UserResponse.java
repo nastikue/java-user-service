@@ -1,11 +1,9 @@
 package com.pet.userservice.model;
 
-import com.pet.userservice.repository.User;
-
 import java.time.Instant;
 import java.time.LocalDate;
 
-public record UserResponse(
+public record UserResponse( // (entity  -> json (mapping)) -> service layer
 		Long id,
 		String firstName,
 		String lastName,
@@ -15,18 +13,4 @@ public record UserResponse(
 		AddressResponse address,
 		Instant createdAt,
 		Instant updatedAt) {
-
-	public static UserResponse from(User user) {
-		return new UserResponse(
-				user.getId(),
-				user.getFirstName(),
-				user.getLastName(),
-				user.getEmail(),
-				user.getBirthDate(),
-				UserAge.fromBirthDate(user.getBirthDate()),
-				AddressResponse.from(user.getAddress()),
-				user.getCreatedAt(),
-				user.getUpdatedAt());
-	}
-
 }
