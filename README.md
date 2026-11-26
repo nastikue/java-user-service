@@ -51,7 +51,7 @@ Dependency direction: **controller → service → repository** (DTOs sit beside
 
 The `User` entity includes `firstName`, `lastName`, `email`, `birthDate` (persisted), a lazy `@OneToOne` to `Address`, and audit timestamps (`createdAt` / `updatedAt`). 
 
-`Address` is stored in `app_address` (street, city, state/region, postal code, country).
+`Address` is stored in `user_address` (street, city, state/region, postal code, country).
 
 **N+1 avoidance:** `address` is `FetchType.LAZY`. `UserRepository.findAll()` and `findById()` use `@EntityGraph(attributePaths = "address")` so listing or loading a user fetches addresses in the same query (join), not one query per row.
 

@@ -26,7 +26,7 @@ public class UserService {
 
 	public List<UserResponse> findAll() {
 		return userRepository.findAll().stream()
-				.map(userMapper::toResponse) //  user -> UserResponse.from(user)
+				.map(userMapper::toResponse) //  user -> userMapper.toResponse(user)
 				.toList();
 	}
 
