@@ -53,7 +53,7 @@ The `User` entity includes `firstName`, `lastName`, `email`, `birthDate` (persis
 
 `Address` is stored in `user_address` (street, city, state/region, postal code, ISO **country** code).
 
-**Countries:** The `country` table is synced from [REST Countries](https://restcountries.com) on startup and daily at 00:00 UTC (`app.countries.sync` in `application.yml`). Address `country` must be a known **ISO 3166-1 alpha-2** code (e.g. `UA`). Responses include `countryCode` and `countryName`.
+**Countries:** The `country` table is synced on startup and daily at 00:00 UTC from a REST Countries **v3.1-compatible** JSON endpoint (see `app.countries.api-url`; the old `restcountries.com/v3.1` host now returns HTML). Address `country` must be a known **ISO 3166-1 alpha-2** code (e.g. `UA`). Responses include `countryCode` and `countryName`.
 
 **N+1 avoidance:** `address` is `FetchType.LAZY`. `UserRepository.findAll()` and `findById()` use `@EntityGraph(attributePaths = "address")` so listing or loading a user fetches addresses in the same query (join), not one query per row.
 
@@ -126,6 +126,21 @@ If bash says `command not found` for `gradlew.bat`, you are usually in the wrong
 
 Data survives restarts in `./data/userdb` because of the file datasource.
 
+### Reset local H2 after schema changes
+
+With `ddl-auto: update`, Hibernate can add tables/columns but **cannot always fix bad data**. If you renamed tables (e.g. `app_address` → `user_address`) or see errors like **foreign key constraint violation** on `address_id`, stop the app and delete the local database files, then start again:
+
+```bash
+rm -f data/userdb.mv.db data/userdb.trace.db
+```
+
+PowerShell:
+
+```powershell
+Remove-Item -Force data\userdb.mv.db, data\userdb.trace.db -ErrorAction SilentlyContinue
+```
+
+Hibernate will recreate an empty schema on the next `bootRun`.
 
 ### Check the server is running
 
