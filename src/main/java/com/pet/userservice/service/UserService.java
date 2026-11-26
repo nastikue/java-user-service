@@ -24,7 +24,7 @@ public class UserService {
 
 	public List<UserResponse> findAll() {
 		return userRepository.findAll().stream()
-				.map(UserResponse::from)
+				.map(UserResponse::from) //  user -> UserResponse.from(user)
 				.toList();
 	}
 
@@ -35,7 +35,7 @@ public class UserService {
 	}
 
 	@Transactional
-	public UserResponse create(CreateUserRequest request) {
+	public UserResponse create(CreateUserRequest request) { // renaming (not a simple request)
 		if (userRepository.existsByEmailIgnoreCase(request.email())) {
 			throw new DuplicateEmailException(request.email());
 		}
@@ -45,9 +45,10 @@ public class UserService {
 				request.email(),
 				request.birthDate(),
 				request.address().toEntity());
-		return UserResponse.from(userRepository.save(user));
+		return UserResponse.from(userRepository.save(user)); // wrong approach; service level mediator (not ok that controller knows about repository and vice versa)
 	}
 
+	// optimistic / pessimistic locking - read
 	@Transactional
 	public UserResponse update(Long id, UpdateUserRequest request) {
 		User user = userRepository.findById(id)

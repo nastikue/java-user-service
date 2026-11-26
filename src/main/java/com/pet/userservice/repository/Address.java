@@ -33,14 +33,17 @@ public class Address {
 	private String stateOrRegion;
 
 	@NotBlank
-	@Size(max = 20)
-	@Column(nullable = false, length = 20)
+	@Size(max = 10)
+	@Column(nullable = false, length = 10)
 	private String postalCode;
+	// add regexp (5?+-)
 
 	@NotBlank
 	@Size(max = 100)
 	@Column(nullable = false, length = 100)
 	private String country;
+	// additional list table with countries
+	// schedule job that at 0:0 UTC make sync with external service (test - timer in 3 min)
 
 	protected Address() {
 	}
