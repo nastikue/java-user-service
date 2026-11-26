@@ -49,7 +49,7 @@ Dependency direction: **controller → service → repository** (DTOs sit beside
 
 ## Domain model
 
-The `User` entity includes `firstName`, `lastName`, `email`, `birthDate` (persisted), a lazy `@OneToOne` to `Address`, and audit timestamps (`createdAt` / `updatedAt`). API responses add **`age`** as a calculated field from `birthDate`, not stored in the database.
+The `User` entity includes `firstName`, `lastName`, `email`, `birthDate` (persisted), a lazy `@OneToOne` to `Address`, and audit timestamps (`createdAt` / `updatedAt`). 
 
 `Address` is stored in `app_address` (street, city, state/region, postal code, country).
 
@@ -142,7 +142,7 @@ You should get `[]` or a JSON list of users (HTTP 200).
 
 Start the app with `bootRun`, then create a user with **POST** `http://localhost:8080/api/users` and `Content-Type: application/json`.
 
-Use a **unique** `email` on each create. On success the API returns **201** with `id`, `birthDate`, computed `age`, nested `address`, and timestamps.
+Use a **unique** `email` on each create. On success the API returns **201** with `id`, `birthDate`, nested `address`, and timestamps.
 
 ### Request body (reference)
 

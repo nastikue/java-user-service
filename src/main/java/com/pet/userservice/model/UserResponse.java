@@ -9,7 +9,6 @@ public record UserResponse( // (entity  -> json (mapping)) -> service layer
 		String lastName,
 		String email,
 		LocalDate birthDate,
-		int age,
 		AddressResponse address,
 		Instant createdAt,
 		Instant updatedAt) {

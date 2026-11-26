@@ -36,7 +36,7 @@ public class UserService {
 				.orElseThrow(() -> new UserNotFoundException(id));
 	}
 
-	// fix: wrong approach; service level mediator (not ok that controller knows about repository and vice versa)
+	// @fixed: wrong approach; service level mediator (not ok that controller knows about repository and vice versa)
 	@Transactional
 	public UserResponse create(CreateUserRequest userData) { // renaming (not a simple request)
 		if (userRepository.existsByEmailIgnoreCase(userData.email())) {
@@ -47,7 +47,7 @@ public class UserService {
 		return userMapper.toResponse(saved);
 	}
 
-	// optimistic / pessimistic locking - read
+	// optimistic / pessimistic locking
 	@Transactional
 	public UserResponse update(Long id, UpdateUserRequest userData) {
 		User user = userRepository.findById(id)

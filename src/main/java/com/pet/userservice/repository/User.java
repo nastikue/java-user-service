@@ -45,7 +45,7 @@ public class User {
 	@Column(nullable = false, unique = true)
 	private String email;
 
-	// birthDate is source of truth; age is derived when exposing the API (see UserResponse).
+	// birthDate is source of truth; age is calculated on FE side
 	@NotNull
 	@PastOrPresent
 	@Column(nullable = false)

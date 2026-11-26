@@ -4,7 +4,6 @@ import com.pet.userservice.model.AddressRequest;
 import com.pet.userservice.model.AddressResponse;
 import com.pet.userservice.model.CreateUserRequest;
 import com.pet.userservice.model.UpdateUserRequest;
-import com.pet.userservice.model.UserAge;
 import com.pet.userservice.model.UserResponse;
 import com.pet.userservice.repository.Address;
 import com.pet.userservice.repository.User;
@@ -37,7 +36,6 @@ public class UserMapper {
 				user.getLastName(),
 				user.getEmail(),
 				user.getBirthDate(),
-				UserAge.fromBirthDate(user.getBirthDate()),
 				toAddressResponse(user.getAddress()),
 				user.getCreatedAt(),
 				user.getUpdatedAt());
