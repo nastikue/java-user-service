@@ -11,12 +11,18 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.client.RestClient;
 
 import java.time.Instant;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 
 @Service
 public class CountrySyncService {
 
 	private static final Logger log = LoggerFactory.getLogger(CountrySyncService.class);
+
+	private static final int SAVE_BATCH_SIZE = 50;
 
 	private final CountryRepository countryRepository;
 	private final RestClient restClient;
@@ -42,26 +48,46 @@ public class CountrySyncService {
 			log.warn("REST Countries returned no data");
 			return 0;
 		}
+
 		Instant syncedAt = Instant.now();
-		int count = 0;
+		Map<String, Country> existingByCode = countryRepository.findAll().stream()
+				.collect(Collectors.toMap(Country::getCode, Function.identity()));
+
+		List<Country> toSave = new ArrayList<>(payload.size());
 		for (RestCountryRecord row : payload) {
 			if (row.cca2() == null || row.cca2().isBlank() || row.name() == null || row.name().common() == null) {
 				continue;
 			}
 			String code = row.cca2().toUpperCase();
-			Country country = countryRepository.findById(code).orElse(null);
+			String name = row.name().common();
+			String alpha3 = row.cca3();
+
+			Country country = existingByCode.get(code);
 			if (country == null) {
-				country = new Country(code, row.name().common(), row.cca3(), syncedAt);
+				country = new Country(code, name, alpha3, syncedAt);
 			} else {
-				country.setName(row.name().common());
-				country.setAlpha3(row.cca3());
+				country.setName(name);
+				country.setAlpha3(alpha3);
 				country.setSyncedAt(syncedAt);
 			}
-			countryRepository.save(country);
-			count++;
+			toSave.add(country);
 		}
-		log.info("Synced {} countries from REST Countries", count);
+
+		for (int offset = 0; offset < toSave.size(); offset += SAVE_BATCH_SIZE) {
+			int end = Math.min(offset + SAVE_BATCH_SIZE, toSave.size());
+			countryRepository.saveAll(toSave.subList(offset, end));
+		}
+
+		int count = toSave.size();
+		log.info("Synced {} countries from REST Countries ({} batch(es))", count, batchCount(count));
 		return count;
+	}
+
+	private static int batchCount(int itemCount) {
+		if (itemCount == 0) {
+			return 0;
+		}
+		return (itemCount + SAVE_BATCH_SIZE - 1) / SAVE_BATCH_SIZE;
 	}
 
 }
