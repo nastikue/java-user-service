@@ -5,7 +5,7 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 @ConfigurationProperties(prefix = "app.countries")
 public class CountrySyncProperties {
 
-	private String apiUrl = "https://restcountries.com/v3.1/all?fields=name,cca2,cca3";
+	private String apiUrl;
 
 	private final Sync sync = new Sync();
 
@@ -27,7 +27,7 @@ public class CountrySyncProperties {
 
 		private boolean scheduleEnabled = true;
 
-		private String scheduleCron = "0 0 0 * * *";
+		private String scheduleCron;
 
 		public boolean isOnStartup() {
 			return onStartup;

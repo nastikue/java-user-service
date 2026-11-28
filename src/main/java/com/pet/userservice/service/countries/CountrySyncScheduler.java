@@ -19,7 +19,7 @@ public class CountrySyncScheduler {
 		this.properties = properties;
 	}
 
-	@Scheduled(cron = "${app.countries.sync.schedule-cron:0 0 0 * * *}", zone = "UTC")
+	@Scheduled(cron = "${app.countries.sync.schedule-cron}", zone = "UTC")
 	public void syncDaily() {
 		if (!properties.getSync().isScheduleEnabled()) {
 			return;

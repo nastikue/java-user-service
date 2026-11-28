@@ -53,7 +53,7 @@ The `User` entity includes `firstName`, `lastName`, `email`, `birthDate` (persis
 
 `Address` is stored in `user_address` (street, city, state/region, postal code, ISO **country** code).
 
-**Countries:** The `country` table is synced on startup and daily at 00:00 UTC from a REST Countries **v3.1-compatible** JSON endpoint (see `app.countries.api-url`; the old `restcountries.com/v3.1` host now returns HTML). Address `country` must be a known **ISO 3166-1 alpha-2** code (e.g. `UA`). Responses include `countryCode` and `countryName`.
+**Countries:** The `country` table is synced on startup and on a cron schedule (UTC) from a REST Countries **v3.1-compatible** JSON endpoint. URL and schedule come from environment variables `COUNTRIES_API_URL` and `COUNTRIES_SYNC_CRON` (see Configuration). Address `country` must be a known **ISO 3166-1 alpha-2** code (e.g. `UA`). Responses include `countryCode` and `countryName`.
 
 **N+1 avoidance:** `address` is `FetchType.LAZY`. `UserRepository.findAll()` and `findById()` use `@EntityGraph(attributePaths = "address")` so listing or loading a user fetches addresses in the same query (join), not one query per row.
 
@@ -100,6 +100,22 @@ Email uniqueness is enforced in application code (case-insensitive) and with a u
 - Server port **8080**
 - File-backed H2: `jdbc:h2:file:./data/userdb`
 - JPA `ddl-auto: update`, SQL logging with formatting
+- **Country sync** — `COUNTRIES_API_URL`, `COUNTRIES_SYNC_CRON` (process environment; Spring maps them into `app.countries.*`)
+
+### Country sync (environment)
+
+| Variable | Maps to | Default when unset |
+|----------|---------|---------------------|
+| `COUNTRIES_API_URL` | `app.countries.api-url` | v3.1-compatible mirror URL (see `application.yml`) |
+| `COUNTRIES_SYNC_CRON` | `app.countries.sync.schedule-cron` | `0 0 0 * * *` (daily at 00:00 UTC) |
+
+```powershell
+$env:COUNTRIES_API_URL = "https://pw-d20261017a29.plainwork-apps.workers.dev/v3.1/all?fields=name,cca2,cca3"
+$env:COUNTRIES_SYNC_CRON = "0 0 0 * * *"
+./gradlew bootRun
+```
+
+cmd.exe: `set COUNTRIES_API_URL=...` before starting the app.
 
 **Tests** (`src/test/resources/application-test.yml`, profile `test`):
 
