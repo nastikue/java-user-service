@@ -7,7 +7,7 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import com.pet.userservice.model.CountryCodeFormat;
-import com.pet.userservice.model.PostalCodeFormat;
+import com.pet.userservice.model.PostalCodeConstants;
 
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
@@ -37,9 +37,9 @@ public class Address {
 	private String stateOrRegion;
 
 	@NotBlank
-	@Size(min = PostalCodeFormat.MIN_LENGTH, max = PostalCodeFormat.MAX_LENGTH)
-	@Pattern(regexp = PostalCodeFormat.REGEXP, message = PostalCodeFormat.MESSAGE)
-	@Column(nullable = false, length = PostalCodeFormat.MAX_LENGTH)
+	@Size(min = PostalCodeConstants.MIN_LENGTH, max = PostalCodeConstants.MAX_LENGTH)
+	@Pattern(regexp = PostalCodeConstants.REGEXP, message = PostalCodeConstants.MESSAGE)
+	@Column(nullable = false, length = PostalCodeConstants.MAX_LENGTH)
 	private String postalCode;
 	// @added: regexp (5?+-): ^\d{5}(-\d{4})?$ — 5 digits or ZIP+4 (length up to 10)
 	/*

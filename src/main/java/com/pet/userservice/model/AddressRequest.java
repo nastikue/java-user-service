@@ -9,8 +9,8 @@ public record AddressRequest(
 		@NotBlank @Size(max = 100) String city,
 		@Size(max = 100) String stateOrRegion,
 		@NotBlank
-		@Size(min = PostalCodeFormat.MIN_LENGTH, max = PostalCodeFormat.MAX_LENGTH)
-		@Pattern(regexp = PostalCodeFormat.REGEXP, message = PostalCodeFormat.MESSAGE)
+		@Size(min = PostalCodeConstants.MIN_LENGTH, max = PostalCodeConstants.MAX_LENGTH)
+		@Pattern(regexp = PostalCodeConstants.REGEXP, message = PostalCodeConstants.MESSAGE)
 		String postalCode,
 		@NotBlank
 		@Size(min = CountryCodeFormat.LENGTH, max = CountryCodeFormat.LENGTH)
