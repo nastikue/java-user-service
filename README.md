@@ -63,15 +63,32 @@ Base URL: `http://localhost:8080/api/users`
 
 | Method | Path | Status | Behavior |
 |--------|------|--------|----------|
-| `GET` | `/api/users` | 200 | List all users |
-| `GET` | `/api/users/{id}` | 200 / 404 | Get one user by id |
+| `GET` | `/api/users` | 200 | List **email-verified** users only |
+| `GET` | `/api/users/{id}` | 200 / 404 | Get one verified user by id |
 | `POST` | `/api/users` | 201 | Create (`CreateUserRequest`) |
 | `PUT` | `/api/users/{id}` | 200 / 404 | Update (`UpdateUserRequest`) |
 | `DELETE` | `/api/users/{id}` | 204 / 404 | Delete by id |
 
-`UserResponse` includes user fields plus a nested `address` object.
+`UserResponse` includes user fields, `emailVerified`, and a nested `address` object.
 
 Create and update bodies are validated (`@Valid`): names, email, `birthDate` (not in the future), and nested address fields.
+
+### Registration (email confirmation)
+
+Base URL: `http://localhost:8080/api/auth`
+
+| Method | Path | Status | Behavior |
+|--------|------|--------|----------|
+| `POST` | `/api/auth/register` | 202 | Self-service signup (`RegisterRequest` + password); sends Gmail confirmation link |
+| `GET` | `/api/auth/confirm?token={uuid}` | 200 | Activates account (`emailVerified=true`) |
+
+Flow:
+
+1. Client `POST /api/auth/register` with profile, address, and `password` (min 8 chars).
+2. Service stores the user as **unverified**, creates a token (default TTL 24h), and emails a link: `{public-base-url}/api/auth/confirm?token=...`.
+3. User opens the link; the account becomes visible on `GET /api/users`.
+
+`POST /api/users` (admin-style create) still works and creates users with `emailVerified: true` and no password (legacy/dev path).
 
 ## Business rules
 
@@ -91,7 +108,9 @@ Email uniqueness is enforced in application code (case-insensitive) and with a u
 |-------------|--------|
 | 404 | User not found |
 | 409 | Duplicate email |
-| 400 | Bean validation on the request body |
+| 400 | Bean validation; invalid confirmation token |
+| 410 | Expired confirmation token |
+| 503 | Gmail not configured or send failed |
 
 ## Configuration
 
@@ -100,6 +119,8 @@ Email uniqueness is enforced in application code (case-insensitive) and with a u
 - Server port **8080**
 - File-backed H2: `jdbc:h2:file:./data/userdb`
 - JPA `ddl-auto: update`, SQL logging with formatting
+- **Gmail SMTP** (`spring.mail.*`): `smtp.gmail.com:587` with STARTTLS
+- **Registration** (`app.registration.*`): `public-base-url`, `verification-token-ttl`, `gmail.from-address`
 - **Country sync** — `COUNTRIES_API_URL`, `COUNTRIES_SYNC_CRON` (process environment; Spring maps them into `app.countries.*`)
 
 ### Country sync (environment)
@@ -116,6 +137,26 @@ $env:COUNTRIES_SYNC_CRON = "0 0 0 * * *"
 ```
 
 cmd.exe: `set COUNTRIES_API_URL=...` before starting the app.
+
+### Gmail (local)
+
+Create a [Google App Password](https://myaccount.google.com/apppasswords) for the mailbox you send from, then set:
+
+```powershell
+$env:GMAIL_USERNAME = "you@gmail.com"
+$env:GMAIL_APP_PASSWORD = "your-16-char-app-password"
+./gradlew bootRun
+```
+
+`GMAIL_USERNAME` is used for both `spring.mail.username` and `app.registration.gmail.from-address`. If these are empty, registration returns **503** when sending mail.
+
+Override the link host when not on localhost:
+
+```yaml
+app:
+  registration:
+    public-base-url: https://api.example.com
+```
 
 **Tests** (`src/test/resources/application-test.yml`, profile `test`):
 

@@ -3,6 +3,7 @@ package com.pet.userservice.service;
 import com.pet.userservice.model.AddressRequest;
 import com.pet.userservice.model.AddressResponse;
 import com.pet.userservice.model.CreateUserRequest;
+import com.pet.userservice.model.RegisterRequest;
 import com.pet.userservice.model.UpdateUserRequest;
 import com.pet.userservice.model.UserResponse;
 import com.pet.userservice.repository.Address;
@@ -20,12 +21,36 @@ public class UserMapper {
 	}
 
 	public User toNewUser(CreateUserRequest request) {
-		return new User(
+		User user = new User(
 				request.firstName(),
 				request.lastName(),
 				request.email(),
 				request.birthDate(),
 				toNewAddress(request.address()));
+		user.setEmailVerified(true);
+		return user;
+	}
+
+	public User toNewRegisteredUser(RegisterRequest request, String passwordHash) {
+		User user = new User(
+				request.firstName(),
+				request.lastName(),
+				request.email(),
+				request.birthDate(),
+				toNewAddress(request.address()));
+		user.setPasswordHash(passwordHash);
+		user.setEmailVerified(false);
+		return user;
+	}
+
+	public void applyRegistrationUpdate(User user, RegisterRequest request, String passwordHash) {
+		user.setFirstName(request.firstName());
+		user.setLastName(request.lastName());
+		user.setEmail(request.email());
+		user.setBirthDate(request.birthDate());
+		user.setPasswordHash(passwordHash);
+		user.setEmailVerified(false);
+		applyAddress(request.address(), user.getAddress());
 	}
 
 	public void applyUpdate(User user, UpdateUserRequest request) {
@@ -44,6 +69,7 @@ public class UserMapper {
 				user.getEmail(),
 				user.getBirthDate(),
 				toAddressResponse(user.getAddress()),
+				user.isEmailVerified(),
 				user.getCreatedAt(),
 				user.getUpdatedAt());
 	}

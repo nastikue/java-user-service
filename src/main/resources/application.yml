@@ -19,11 +19,27 @@ spring:
     properties:
       hibernate:
         format_sql: true
+  mail:
+    host: smtp.gmail.com
+    port: 587
+    username: ${GMAIL_USERNAME:}
+    password: ${GMAIL_APP_PASSWORD:}
+    properties:
+      mail:
+        smtp:
+          auth: true
+          starttls:
+            enable: true
 
 server:
   port: 8080
 
 app:
+  registration:
+    public-base-url: http://localhost:8080
+    verification-token-ttl: PT24H
+    gmail:
+      from-address: ${GMAIL_USERNAME:}
   countries:
     api-url: ${COUNTRIES_API_URL:https://pw-d20261017a29.plainwork-apps.workers.dev/v3.1/all?fields=name,cca2,cca3}
     sync:

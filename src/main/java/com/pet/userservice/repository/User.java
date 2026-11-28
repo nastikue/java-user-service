@@ -64,6 +64,12 @@ public class User {
 	@Column(nullable = false)
 	private Instant updatedAt;
 
+	@Column(length = 100)
+	private String passwordHash;
+
+	@Column(nullable = false)
+	private boolean emailVerified;
+
 	protected User() {
 	}
 
@@ -73,6 +79,7 @@ public class User {
 		this.email = email;
 		this.birthDate = birthDate;
 		this.address = address;
+		this.emailVerified = false;
 	}
 
 	@PrePersist
@@ -137,6 +144,22 @@ public class User {
 
 	public Instant getUpdatedAt() {
 		return updatedAt;
+	}
+
+	public String getPasswordHash() {
+		return passwordHash;
+	}
+
+	public void setPasswordHash(String passwordHash) {
+		this.passwordHash = passwordHash;
+	}
+
+	public boolean isEmailVerified() {
+		return emailVerified;
+	}
+
+	public void setEmailVerified(boolean emailVerified) {
+		this.emailVerified = emailVerified;
 	}
 
 }

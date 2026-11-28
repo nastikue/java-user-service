@@ -1,8 +1,11 @@
 package com.pet.userservice.controller;
 
 import com.pet.userservice.service.exception.DuplicateEmailException;
+import com.pet.userservice.service.exception.EmailDeliveryException;
 import com.pet.userservice.service.exception.InvalidCountryException;
+import com.pet.userservice.service.exception.InvalidVerificationTokenException;
 import com.pet.userservice.service.exception.UserNotFoundException;
+import com.pet.userservice.service.exception.VerificationTokenExpiredException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
 import org.springframework.web.bind.MethodArgumentNotValidException;
@@ -25,6 +28,21 @@ public class UserExceptionHandler {
 	@ExceptionHandler(InvalidCountryException.class)
 	public ProblemDetail handleInvalidCountry(InvalidCountryException ex) {
 		return ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, ex.getMessage());
+	}
+
+	@ExceptionHandler(InvalidVerificationTokenException.class)
+	public ProblemDetail handleInvalidToken(InvalidVerificationTokenException ex) {
+		return ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, ex.getMessage());
+	}
+
+	@ExceptionHandler(VerificationTokenExpiredException.class)
+	public ProblemDetail handleExpiredToken(VerificationTokenExpiredException ex) {
+		return ProblemDetail.forStatusAndDetail(HttpStatus.GONE, ex.getMessage());
+	}
+
+	@ExceptionHandler(EmailDeliveryException.class)
+	public ProblemDetail handleEmailDelivery(EmailDeliveryException ex) {
+		return ProblemDetail.forStatusAndDetail(HttpStatus.SERVICE_UNAVAILABLE, ex.getMessage());
 	}
 
 	@ExceptionHandler(MethodArgumentNotValidException.class)

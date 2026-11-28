@@ -20,4 +20,10 @@ public interface UserRepository extends JpaRepository<User, Long> {
 
 	boolean existsByEmailIgnoreCase(String email);
 
+	@EntityGraph(attributePaths = "address")
+	List<User> findAllByEmailVerifiedTrue();
+
+	@EntityGraph(attributePaths = "address")
+	Optional<User> findByIdAndEmailVerifiedTrue(Long id);
+
 }

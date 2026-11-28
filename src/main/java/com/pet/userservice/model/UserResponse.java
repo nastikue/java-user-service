@@ -11,6 +11,7 @@ public record UserResponse(
 		String email,
 		LocalDate birthDate,
 		AddressResponse address,
+		boolean emailVerified,
 		Instant createdAt,
 		Instant updatedAt) {
 }

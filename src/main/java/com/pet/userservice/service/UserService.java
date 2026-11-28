@@ -30,13 +30,13 @@ public class UserService {
 	}
 
 	public List<UserResponse> findAll() {
-		return userRepository.findAll().stream()
-				.map(userMapper::toResponse) //  user -> userMapper.toResponse(user)
+		return userRepository.findAllByEmailVerifiedTrue().stream()
+				.map(userMapper::toResponse)
 				.toList();
 	}
 
 	public UserResponse findById(Long id) {
-		return userRepository.findById(id)
+		return userRepository.findByIdAndEmailVerifiedTrue(id)
 				.map(userMapper::toResponse)
 				.orElseThrow(() -> new UserNotFoundException(id));
 	}

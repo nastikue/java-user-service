@@ -45,6 +45,7 @@ class UserControllerIntegrationTest {
 				.andExpect(jsonPath("$.firstName", is("Jane")))
 				.andExpect(jsonPath("$.lastName", is("Doe")))
 				.andExpect(jsonPath("$.email", is("jane@example.com")))
+				.andExpect(jsonPath("$.emailVerified", is(true)))
 				.andExpect(jsonPath("$.birthDate", is("1994-11-24")))
 				.andExpect(jsonPath("$.address.city", is("Kyiv")));
 
