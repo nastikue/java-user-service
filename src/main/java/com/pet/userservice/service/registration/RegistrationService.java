@@ -1,6 +1,5 @@
 package com.pet.userservice.service.registration;
 
-import com.pet.userservice.config.RegistrationProperties;
 import com.pet.userservice.model.RegisterRequest;
 import com.pet.userservice.model.RegistrationAcceptedResponse;
 import com.pet.userservice.model.UserResponse;
@@ -18,7 +17,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
-import java.util.UUID;
 
 @Service
 public class RegistrationService {
@@ -28,8 +26,7 @@ public class RegistrationService {
 	private final UserMapper userMapper;
 	private final CountryValidationService countryValidationService;
 	private final PasswordEncoder passwordEncoder;
-	private final RegistrationEmailService registrationEmailService;
-	private final RegistrationProperties registrationProperties;
+	private final EmailVerificationWorkflow emailVerificationWorkflow;
 
 	public RegistrationService(
 			UserRepository userRepository,
@@ -37,15 +34,13 @@ public class RegistrationService {
 			UserMapper userMapper,
 			CountryValidationService countryValidationService,
 			PasswordEncoder passwordEncoder,
-			RegistrationEmailService registrationEmailService,
-			RegistrationProperties registrationProperties) {
+			EmailVerificationWorkflow emailVerificationWorkflow) {
 		this.userRepository = userRepository;
 		this.tokenRepository = tokenRepository;
 		this.userMapper = userMapper;
 		this.countryValidationService = countryValidationService;
 		this.passwordEncoder = passwordEncoder;
-		this.registrationEmailService = registrationEmailService;
-		this.registrationProperties = registrationProperties;
+		this.emailVerificationWorkflow = emailVerificationWorkflow;
 	}
 
 	@Transactional
@@ -64,12 +59,7 @@ public class RegistrationService {
 			userMapper.applyRegistrationUpdate(user, request, passwordEncoder.encode(request.password()));
 		}
 
-		tokenRepository.consumeActiveTokensForUser(user.getId());
-		String tokenValue = UUID.randomUUID().toString();
-		Instant expiresAt = Instant.now().plus(registrationProperties.getVerificationTokenTtl());
-		tokenRepository.save(new EmailVerificationToken(user, tokenValue, expiresAt));
-
-		registrationEmailService.sendVerificationEmail(user.getEmail(), tokenValue);
+		emailVerificationWorkflow.requestVerification(user);
 
 		return new RegistrationAcceptedResponse(
 				user.getEmail(),

@@ -65,7 +65,7 @@ Base URL: `http://localhost:8080/api/users`
 |--------|------|--------|----------|
 | `GET` | `/api/users` | 200 | List **email-verified** users only |
 | `GET` | `/api/users/{id}` | 200 / 404 | Get one verified user by id |
-| `POST` | `/api/users` | 201 | Create (`CreateUserRequest`) |
+| `POST` | `/api/users` | 201 | Create (`CreateUserRequest`); **unverified** until email confirmed |
 | `PUT` | `/api/users/{id}` | 200 / 404 | Update (`UpdateUserRequest`) |
 | `DELETE` | `/api/users/{id}` | 204 / 404 | Delete by id |
 
@@ -88,7 +88,7 @@ Flow:
 2. Service stores the user as **unverified**, creates a token (default TTL 24h), and emails a link: `{public-base-url}/api/auth/confirm?token=...`.
 3. User opens the link; the account becomes visible on `GET /api/users`.
 
-`POST /api/users` (admin-style create) still works and creates users with `emailVerified: true` and no password (legacy/dev path).
+`POST /api/users` also creates an **unverified** user (no password) and sends the same confirmation email (or logs the link when Gmail is not configured). There is no bypass for email verification.
 
 ## Business rules
 
@@ -185,7 +185,7 @@ Data survives restarts in `./data/userdb` because of the file datasource.
 
 ### Reset local H2 after schema changes
 
-With `ddl-auto: update`, Hibernate can add tables/columns but **cannot always fix bad data**. If you renamed tables (e.g. `app_address` → `user_address`) or see errors like **foreign key constraint violation** on `address_id`, stop the app and delete the local database files, then start again:
+With `ddl-auto: update`, Hibernate can add tables/columns but **cannot always fix bad data**. If you renamed tables (e.g. `app_address` → `user_address`), see **500** on `/api/users` after adding registration columns (`email_verified`), or errors like **foreign key constraint violation** on `address_id`, stop the app and delete the local database files, then start again:
 
 ```bash
 rm -f data/userdb.mv.db data/userdb.trace.db
@@ -210,13 +210,20 @@ curl http://localhost:8080/api/users
 You should get `[]` or a JSON list of users (HTTP 200).
 
 - API: http://localhost:8080/api/users
-- H2 console: http://localhost:8080/h2-console (JDBC URL: `jdbc:h2:file:./data/userdb`, user `sa`, empty password)
+- H2 console: http://127.0.0.1:8080/h2-console — JDBC URL: `jdbc:h2:file:./data/userdb;DB_CLOSE_DELAY=-1;AUTO_SERVER=TRUE`, user `sa`, empty password. Start `bootRun` from **`java-user-service`** so `./data/userdb` resolves correctly. Use **127.0.0.1** (not only `localhost`) if the browser refuses the connection.
 
 ## Creating users from the terminal
 
-Start the app with `bootRun`, then create a user with **POST** `http://localhost:8080/api/users` and `Content-Type: application/json`.
+Start the app with `bootRun`. Every new account must **confirm email** before it appears on `GET /api/users`.
 
-Use a **unique** `email` on each create. On success the API returns **201** with `id`, `birthDate`, nested `address`, and timestamps.
+| Flow | Endpoint | Password in JSON |
+|------|----------|------------------|
+| Self-service | `POST /api/auth/register` | Required (min 8 chars) |
+| API create (no password) | `POST /api/users` | Omit (`password` is not stored here) |
+
+Both return the user as **unverified** until you call `GET /api/auth/confirm?token=...` (link from email, or from server log when Gmail is unset).
+
+Use a **unique** `email` on each create. On success **201** / **202** includes `emailVerified: false` until confirmation.
 
 ### Request body (reference)
 

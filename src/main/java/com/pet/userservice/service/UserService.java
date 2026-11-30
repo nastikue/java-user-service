@@ -7,6 +7,7 @@ import com.pet.userservice.repository.User;
 import com.pet.userservice.repository.UserRepository;
 import com.pet.userservice.service.exception.DuplicateEmailException;
 import com.pet.userservice.service.exception.UserNotFoundException;
+import com.pet.userservice.service.registration.EmailVerificationWorkflow;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -19,14 +20,17 @@ public class UserService {
 	private final UserRepository userRepository;
 	private final UserMapper userMapper;
 	private final CountryValidationService countryValidationService;
+	private final EmailVerificationWorkflow emailVerificationWorkflow;
 
 	public UserService(
 			UserRepository userRepository,
 			UserMapper userMapper,
-			CountryValidationService countryValidationService) {
+			CountryValidationService countryValidationService,
+			EmailVerificationWorkflow emailVerificationWorkflow) {
 		this.userRepository = userRepository;
 		this.userMapper = userMapper;
 		this.countryValidationService = countryValidationService;
+		this.emailVerificationWorkflow = emailVerificationWorkflow;
 	}
 
 	public List<UserResponse> findAll() {
@@ -43,14 +47,24 @@ public class UserService {
 
 	// @fixed: wrong approach; service level mediator (not ok that controller knows about repository and vice versa)
 	@Transactional
-	public UserResponse create(CreateUserRequest userData) { // renaming (not a simple request)
-		if (userRepository.existsByEmailIgnoreCase(userData.email())) {
+	public UserResponse create(CreateUserRequest userData) {
+		countryValidationService.requireKnownCountry(userData.address());
+
+		User existing = userRepository.findByEmailIgnoreCase(userData.email()).orElse(null);
+		if (existing != null && existing.isEmailVerified()) {
 			throw new DuplicateEmailException(userData.email());
 		}
-		countryValidationService.requireKnownCountry(userData.address());
-		User user = userMapper.toNewUser(userData);
-		User saved = userRepository.save(user);
-		return userMapper.toResponse(saved);
+
+		User user;
+		if (existing == null) {
+			user = userRepository.save(userMapper.toNewUser(userData));
+		} else {
+			userMapper.applyCreateOverwrite(existing, userData);
+			user = existing;
+		}
+
+		emailVerificationWorkflow.requestVerification(user);
+		return userMapper.toResponse(user);
 	}
 
 	// optimistic / pessimistic locking

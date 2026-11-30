@@ -67,8 +67,9 @@ public class User {
 	@Column(length = 100)
 	private String passwordHash;
 
-	@Column(nullable = false)
-	private boolean emailVerified;
+	// Nullable in DB so Hibernate can add the column on existing H2 data; null is treated as unverified.
+	@Column(nullable = true)
+	private Boolean emailVerified;
 
 	protected User() {
 	}
@@ -79,7 +80,7 @@ public class User {
 		this.email = email;
 		this.birthDate = birthDate;
 		this.address = address;
-		this.emailVerified = false;
+		this.emailVerified = Boolean.FALSE;
 	}
 
 	@PrePersist
@@ -87,6 +88,9 @@ public class User {
 		Instant now = Instant.now();
 		createdAt = now;
 		updatedAt = now;
+		if (emailVerified == null) {
+			emailVerified = Boolean.FALSE;
+		}
 	}
 
 	@PreUpdate
@@ -155,7 +159,7 @@ public class User {
 	}
 
 	public boolean isEmailVerified() {
-		return emailVerified;
+		return Boolean.TRUE.equals(emailVerified);
 	}
 
 	public void setEmailVerified(boolean emailVerified) {

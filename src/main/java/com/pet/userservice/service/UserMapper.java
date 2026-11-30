@@ -21,14 +21,21 @@ public class UserMapper {
 	}
 
 	public User toNewUser(CreateUserRequest request) {
-		User user = new User(
+		return new User(
 				request.firstName(),
 				request.lastName(),
 				request.email(),
 				request.birthDate(),
 				toNewAddress(request.address()));
-		user.setEmailVerified(true);
-		return user;
+	}
+
+	public void applyCreateOverwrite(User user, CreateUserRequest request) {
+		user.setFirstName(request.firstName());
+		user.setLastName(request.lastName());
+		user.setEmail(request.email());
+		user.setBirthDate(request.birthDate());
+		user.setEmailVerified(false);
+		applyAddress(request.address(), user.getAddress());
 	}
 
 	public User toNewRegisteredUser(RegisterRequest request, String passwordHash) {
