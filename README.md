@@ -57,6 +57,131 @@ The `User` entity includes `firstName`, `lastName`, `email`, `birthDate` (persis
 
 **N+1 avoidance:** `address` is `FetchType.LAZY`. `UserRepository.findAll()` and `findById()` use `@EntityGraph(attributePaths = "address")` so listing or loading a user fetches addresses in the same query (join), not one query per row.
 
+## WebSocket AI live chat
+
+Backend-only live chat: clients open a WebSocket, pick one of five **domains**, then send user messages. The server keeps **session-scoped** transcript memory and replies via Spring AI (OpenAI-compatible). Compact protocol reference: **[docs/chat-websocket-api.md](docs/chat-websocket-api.md)**.
+
+| Item | Value |
+|------|--------|
+| WebSocket | `ws://localhost:8080/ws/chat` (`app.chat.websocket-path`) |
+| Domains REST | `GET /api/chat/domains` |
+| AI | Spring AI 2.1 OpenAI (`OPENAI_API_KEY`, optional `OPENAI_CHAT_MODEL`, `OPENAI_BASE_URL`) |
+
+Set `OPENAI_API_KEY` before `bootRun` for live model calls; tests use a mocked `ChatModel`.
+
+### High-level architecture
+
+```mermaid
+sequenceDiagram
+  participant Client
+  participant WsHandler as ChatWebSocketHandler
+  participant Session as ChatSessionStore
+  participant Ai as AiChatService
+  participant OpenAI as SpringAI_ChatClient
+
+  Client->>WsHandler: connect /ws/chat
+  WsHandler->>Client: HELLO + domains
+  Client->>WsHandler: SELECT_DOMAIN
+  WsHandler->>Session: bind domain + history
+  WsHandler->>Client: DOMAIN_ACK
+  Client->>WsHandler: USER_MESSAGE
+  WsHandler->>Session: append user turn
+  WsHandler->>Ai: chat(sessionId)
+  Ai->>Session: read full history
+  Ai->>OpenAI: system prompt + messages
+  OpenAI-->>Ai: assistant text
+  Ai->>Session: append assistant turn
+  WsHandler->>Client: BOT_MESSAGE + timestamp
+```
+
+- **REST discovery:** `GET /api/chat/domains` — same catalog as `HELLO`.
+- **Transport:** raw JSON text frames on `/ws/chat` (no SockJS/STOMP in v1).
+- **Connect:** server sends `HELLO` immediately after the WebSocket handshake.
+
+### Domain catalog
+
+| Id | Label | Scope |
+|----|--------|--------|
+| `ACCOUNT_HELP` | Account & registration | Sign-up, email verification, profile updates; points to `/api/auth/*` and `/api/users` |
+| `ADDRESSES_COUNTRIES` | Addresses & countries | Address fields, ISO country codes, postal formats |
+| `PET_CARE` | Pet care | Everyday care and nutrition (general terms); **not** veterinary advice |
+| `DRIVING_RULES` | Driving & traffic rules | Signs, right-of-way, parking, speed limits; **educational only**, not legal advice |
+| `GENERAL` | General | Short app-related Q&A; defers deep topics to a domain above |
+
+`SELECT_DOMAIN` is required once per connection before `USER_MESSAGE`.
+
+### Protocol (v1)
+
+**Inbound (client → server)**
+
+| Type | Fields |
+|------|--------|
+| `SELECT_DOMAIN` | `domain` (enum id) |
+| `USER_MESSAGE` | `content` (string; alias `text`) |
+| `HELLO` | optional refresh |
+
+**Outbound (server → client)**
+
+| Type | Fields |
+|------|--------|
+| `HELLO` | `sessionId`, `domains[]` `{id,label}` |
+| `DOMAIN_ACK` | `domain` |
+| `BOT_MESSAGE` | `content`, `timestamp` (ISO-8601 UTC) |
+| `ERROR` | `code`, `text` |
+
+Example sequence after connect:
+
+1. (auto) `HELLO`
+2. `{"type":"SELECT_DOMAIN","domain":"PET_CARE"}`
+3. `{"type":"USER_MESSAGE","content":"How often should I feed an adult cat?"}`
+4. `DOMAIN_ACK` then `BOT_MESSAGE`
+
+**Limits** (`app.chat` in `application.yml`): `max-history-messages` (50), `max-user-message-chars` (2000), `max-response-chars` (600), `messages-per-minute` (20).
+
+### Manual testing from the command line
+
+Prerequisites: app running (`.\gradlew.bat bootRun`), `OPENAI_API_KEY` set for real AI replies, and [wscat](https://github.com/websockets/wscat) (`npm install -g wscat`). PowerShell, CMD, and Git Bash do not ship an interactive WebSocket REPL—**wscat** is the documented default for all three.
+
+**1. Start the app (PowerShell)**
+
+```powershell
+$env:OPENAI_API_KEY = "sk-..."
+cd c:\projects\java\java-user-service
+.\gradlew.bat bootRun
+```
+
+**2. List domains**
+
+| Shell | Command |
+|-------|---------|
+| **PowerShell** | `Invoke-RestMethod http://localhost:8080/api/chat/domains` |
+| **CMD** | `curl http://localhost:8080/api/chat/domains` |
+| **Git Bash** | `curl http://localhost:8080/api/chat/domains` |
+
+**3. Connect and chat (same in PowerShell, CMD, Git Bash)**
+
+```text
+wscat -c ws://localhost:8080/ws/chat
+```
+
+Expect a `HELLO` JSON frame with `sessionId` and five `domains`. Then paste one JSON object per line:
+
+```json
+{"type":"SELECT_DOMAIN","domain":"DRIVING_RULES"}
+```
+
+```json
+{"type":"USER_MESSAGE","content":"What does a yield sign mean?"}
+```
+
+Expect `DOMAIN_ACK`, then `BOT_MESSAGE` with `content` and `timestamp`. Send another `USER_MESSAGE` on the same connection to verify session memory.
+
+**Troubleshooting**
+
+- `USER_MESSAGE` before `SELECT_DOMAIN` → `ERROR` with code `DOMAIN_REQUIRED`.
+- Missing or invalid OpenAI key → `ERROR` with code `AI_ERROR` (check logs).
+- Too many messages → `RATE_LIMIT`.
+
 ## REST API
 
 Base URL: `http://localhost:8080/api/users`
@@ -326,6 +451,8 @@ Invoke-RestMethod http://localhost:8080/api/users
 |------|---------|
 | `UserServiceApplicationTests` | Smoke test that the Spring context loads |
 | `UserControllerIntegrationTest` | `MockMvc` integration test: create user (201), list users (200), assert JSON fields |
+| `ChatWebSocketIntegrationTest` | Auto HELLO on connect → SELECT_DOMAIN → USER_MESSAGE (`content` / `text` alias) with mocked `ChatModel` |
+| `DomainPromptProviderTest` | Domain-specific system prompts |
 
 ## Design notes
 
