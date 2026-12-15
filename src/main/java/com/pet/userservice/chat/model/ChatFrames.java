@@ -18,15 +18,20 @@ public final class ChatFrames {
 		USER_MESSAGE,
 		BOT_MESSAGE,
 		ERROR,
-		DOMAIN_ACK
+		DOMAIN_ACK,
+		HISTORY_SYNC
 	}
 
 	@JsonIgnoreProperties(ignoreUnknown = true)
-	public record InboundFrame(Type type, String domain, @JsonAlias("text") String content) {
+	public record InboundFrame(Type type, String sessionId, String domain, @JsonAlias("text") String content) {
 	}
 
 	@JsonInclude(JsonInclude.Include.NON_NULL)
 	public record DomainInfo(String id, String label) {
+	}
+
+	@JsonInclude(JsonInclude.Include.NON_NULL)
+	public record HistoryEntry(String role, String content, String timestamp) {
 	}
 
 	@JsonInclude(JsonInclude.Include.NON_NULL)
@@ -38,14 +43,15 @@ public final class ChatFrames {
 			String text,
 			String timestamp,
 			String code,
-			List<DomainInfo> domains) {
+			List<DomainInfo> domains,
+			List<HistoryEntry> messages) {
 
 		public static OutboundFrame hello(String sessionId, List<DomainInfo> domains) {
-			return new OutboundFrame(Type.HELLO, sessionId, null, null, null, null, null, domains);
+			return new OutboundFrame(Type.HELLO, sessionId, null, null, null, null, null, domains, null);
 		}
 
 		public static OutboundFrame domainAck(String sessionId, String domain) {
-			return new OutboundFrame(Type.DOMAIN_ACK, sessionId, domain, null, null, null, null, null);
+			return new OutboundFrame(Type.DOMAIN_ACK, sessionId, domain, null, null, null, null, null, null);
 		}
 
 		public static OutboundFrame botMessage(String sessionId, String content, Instant timestamp) {
@@ -57,11 +63,16 @@ public final class ChatFrames {
 					null,
 					timestamp.toString(),
 					null,
+					null,
 					null);
 		}
 
+		public static OutboundFrame historySync(String sessionId, String domain, List<HistoryEntry> messages) {
+			return new OutboundFrame(Type.HISTORY_SYNC, sessionId, domain, null, null, null, null, null, messages);
+		}
+
 		public static OutboundFrame error(String sessionId, String code, String text) {
-			return new OutboundFrame(Type.ERROR, sessionId, null, null, text, null, code, null);
+			return new OutboundFrame(Type.ERROR, sessionId, null, null, text, null, code, null, null);
 		}
 
 	}

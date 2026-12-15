@@ -4,8 +4,11 @@ import tools.jackson.databind.json.JsonMapper;
 import com.pet.userservice.chat.config.ChatProperties;
 import com.pet.userservice.chat.domain.ChatDomain;
 import com.pet.userservice.chat.model.ChatFrames;
+import com.pet.userservice.chat.model.ChatFrames.HistoryEntry;
 import com.pet.userservice.chat.model.ChatFrames.InboundFrame;
 import com.pet.userservice.chat.model.ChatFrames.OutboundFrame;
+import com.pet.userservice.chat.persistence.ChatMemoryService;
+import com.pet.userservice.chat.persistence.ChatMemoryService.LoadedConversation;
 import com.pet.userservice.chat.service.AiChatService;
 import com.pet.userservice.chat.session.ChatMessageRateLimiter;
 import com.pet.userservice.chat.session.ChatSession;
@@ -38,17 +41,21 @@ public class ChatWebSocketHandler extends TextWebSocketHandler {
 
 	private final AiChatService aiChatService;
 
+	private final ChatMemoryService chatMemoryService;
+
 	public ChatWebSocketHandler(
 			JsonMapper jsonMapper,
 			ChatProperties chatProperties,
 			ChatSessionStore sessionStore,
 			ChatMessageRateLimiter rateLimiter,
-			AiChatService aiChatService) {
+			AiChatService aiChatService,
+			ChatMemoryService chatMemoryService) {
 		this.jsonMapper = jsonMapper;
 		this.chatProperties = chatProperties;
 		this.sessionStore = sessionStore;
 		this.rateLimiter = rateLimiter;
 		this.aiChatService = aiChatService;
+		this.chatMemoryService = chatMemoryService;
 	}
 
 	@Override
@@ -79,7 +86,7 @@ public class ChatWebSocketHandler extends TextWebSocketHandler {
 		}
 
 		switch (inbound.type()) {
-			case HELLO -> handleHello(session);
+			case HELLO -> handleHello(session, inbound.sessionId());
 			case SELECT_DOMAIN -> handleSelectDomain(session, inbound.domain());
 			case USER_MESSAGE -> handleUserMessage(session, inbound.content());
 			default -> sendError(session, currentSessionId(session), "UNSUPPORTED_TYPE", "Unsupported frame type");
@@ -92,8 +99,31 @@ public class ChatWebSocketHandler extends TextWebSocketHandler {
 		sessionStore.removeSocket(session);
 	}
 
-	private void handleHello(WebSocketSession socketSession) throws IOException {
+	private void handleHello(WebSocketSession socketSession, String resumeSessionId) throws IOException {
+		if (resumeSessionId != null && !resumeSessionId.isBlank()) {
+			resumeSession(socketSession, resumeSessionId.trim());
+			return;
+		}
 		sendHello(socketSession);
+	}
+
+	private void resumeSession(WebSocketSession socketSession, String resumeSessionId) throws IOException {
+		LoadedConversation loaded = chatMemoryService.loadConversation(resumeSessionId).orElse(null);
+		if (loaded == null) {
+			sendError(socketSession, resumeSessionId, "SESSION_NOT_FOUND", "Unknown chat session");
+			return;
+		}
+
+		String abandonedId = sessionStore.currentSessionIdForSocket(socketSession);
+		if (abandonedId != null && !abandonedId.equals(resumeSessionId)
+				&& chatMemoryService.countMessages(abandonedId) == 0) {
+			chatMemoryService.deleteConversationIfEmpty(abandonedId);
+		}
+
+		ChatSession chatSession = sessionStore.resumeForSocket(socketSession, loaded).orElseThrow();
+		chatSession.trimHistory(chatProperties.getMaxHistoryMessages());
+		sendHello(socketSession);
+		sendHistorySync(socketSession, chatSession);
 	}
 
 	private void sendHello(WebSocketSession socketSession) throws IOException {
@@ -104,9 +134,27 @@ public class ChatWebSocketHandler extends TextWebSocketHandler {
 		send(socketSession, OutboundFrame.hello(chatSession.getSessionId(), domains));
 	}
 
+	private void sendHistorySync(WebSocketSession socketSession, ChatSession chatSession) throws IOException {
+		List<HistoryEntry> entries = chatMemoryService
+				.historyMessagesForSync(chatSession.getSessionId(), chatProperties.getMaxHistorySyncMessages())
+				.stream()
+				.map(message -> new HistoryEntry(
+						message.role(),
+						message.content(),
+						message.timestamp().toString()))
+				.toList();
+		String domainId = chatSession.getDomain() != null ? chatSession.getDomain().getId() : null;
+		send(socketSession, OutboundFrame.historySync(chatSession.getSessionId(), domainId, entries));
+	}
+
 	private void handleSelectDomain(WebSocketSession socketSession, String domainId) throws IOException {
 		ChatSession chatSession = requireChatSession(socketSession);
 		if (chatSession == null) {
+			return;
+		}
+
+		if (chatSession.hasMessages()) {
+			sendError(socketSession, chatSession.getSessionId(), "DOMAIN_LOCKED", "Domain cannot change after chat has started");
 			return;
 		}
 
@@ -117,6 +165,7 @@ public class ChatWebSocketHandler extends TextWebSocketHandler {
 		}
 
 		chatSession.setDomain(domain.get());
+		chatMemoryService.updateDomain(chatSession.getSessionId(), domain.get());
 		send(socketSession, OutboundFrame.domainAck(chatSession.getSessionId(), domain.get().getId()));
 	}
 
@@ -155,6 +204,7 @@ public class ChatWebSocketHandler extends TextWebSocketHandler {
 			String reply = aiChatService.generateReply(chatSession, trimmed);
 			chatSession.addTurn(trimmed, reply);
 			chatSession.trimHistory(chatProperties.getMaxHistoryMessages());
+			chatMemoryService.appendTurn(chatSession.getSessionId(), trimmed, reply);
 			send(socketSession, OutboundFrame.botMessage(chatSession.getSessionId(), reply, Instant.now()));
 		}
 		catch (Exception ex) {

@@ -123,6 +123,61 @@ class ChatWebSocketIntegrationTest {
 		socketSession.close();
 	}
 
+	@Test
+	void resumesPersistedSessionAfterReconnect() throws Exception {
+		when(chatModel.getOptions()).thenReturn(ChatOptions.builder().model("test-model").build());
+		when(chatModel.call(any(Prompt.class)))
+				.thenReturn(new ChatResponse(List.of(new Generation(new AssistantMessage("Persisted reply")))));
+
+		List<String> firstConnection = new CopyOnWriteArrayList<>();
+		StandardWebSocketClient client = new StandardWebSocketClient();
+		WebSocketSession first = client.execute(new TextWebSocketHandler() {
+			@Override
+			protected void handleTextMessage(WebSocketSession session, TextMessage message) {
+				firstConnection.add(message.getPayload());
+			}
+		}, "ws://localhost:" + port + chatProperties.getWebsocketPath()).get(5, TimeUnit.SECONDS);
+
+		waitForFrames(firstConnection, 1);
+		String sessionId = jsonMapper.readTree(firstConnection.get(0)).get("sessionId").asText();
+
+		first.sendMessage(new TextMessage("{\"type\":\"SELECT_DOMAIN\",\"domain\":\"GENERAL\"}"));
+		first.sendMessage(new TextMessage("{\"type\":\"USER_MESSAGE\",\"content\":\"Remember this\"}"));
+		waitForFrames(firstConnection, 3);
+		first.close();
+
+		List<String> secondConnection = new CopyOnWriteArrayList<>();
+		WebSocketSession second = client.execute(new TextWebSocketHandler() {
+			@Override
+			protected void handleTextMessage(WebSocketSession session, TextMessage message) {
+				secondConnection.add(message.getPayload());
+			}
+		}, "ws://localhost:" + port + chatProperties.getWebsocketPath()).get(5, TimeUnit.SECONDS);
+
+		waitForFrames(secondConnection, 1);
+		second.sendMessage(new TextMessage("{\"type\":\"HELLO\",\"sessionId\":\"" + sessionId + "\"}"));
+		waitForFrames(secondConnection, 3);
+
+		JsonNode resumedHello = jsonMapper.readTree(secondConnection.get(1));
+		assertThat(resumedHello.get("type").asText()).isEqualTo("HELLO");
+		assertThat(resumedHello.get("sessionId").asText()).isEqualTo(sessionId);
+
+		JsonNode history = jsonMapper.readTree(secondConnection.get(2));
+		assertThat(history.get("type").asText()).isEqualTo(ChatFrames.Type.HISTORY_SYNC.name());
+		assertThat(history.get("domain").asText()).isEqualTo("GENERAL");
+		assertThat(history.get("messages").isArray()).isTrue();
+		assertThat(history.get("messages")).hasSize(2);
+
+		second.sendMessage(new TextMessage("{\"type\":\"USER_MESSAGE\",\"content\":\"Follow up\"}"));
+		waitForFrames(secondConnection, 4);
+
+		JsonNode bot = jsonMapper.readTree(secondConnection.get(3));
+		assertThat(bot.get("type").asText()).isEqualTo(ChatFrames.Type.BOT_MESSAGE.name());
+		assertThat(bot.get("content").asText()).isEqualTo("Persisted reply");
+
+		second.close();
+	}
+
 	private static void waitForFrames(List<String> inbound, int expected) throws InterruptedException {
 		long deadline = System.currentTimeMillis() + TimeUnit.SECONDS.toMillis(15);
 		while (inbound.size() < expected && System.currentTimeMillis() < deadline) {

@@ -15,6 +15,8 @@ public class ChatProperties {
 
 	private int messagesPerMinute = 20;
 
+	private int maxHistorySyncMessages = 20;
+
 	public String getWebsocketPath() {
 		return websocketPath;
 	}
@@ -53,6 +55,14 @@ public class ChatProperties {
 
 	public void setMessagesPerMinute(int messagesPerMinute) {
 		this.messagesPerMinute = messagesPerMinute;
+	}
+
+	public int getMaxHistorySyncMessages() {
+		return maxHistorySyncMessages;
+	}
+
+	public void setMaxHistorySyncMessages(int maxHistorySyncMessages) {
+		this.maxHistorySyncMessages = maxHistorySyncMessages;
 	}
 
 }

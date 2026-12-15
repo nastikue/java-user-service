@@ -48,6 +48,7 @@ app:
     max-user-message-chars: 2000
     max-response-chars: 600
     messages-per-minute: 20
+    max-history-sync-messages: 20
   registration:
     public-base-url: http://localhost:8080
     verification-token-ttl: PT24H

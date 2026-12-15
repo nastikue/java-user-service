@@ -4,7 +4,6 @@ import com.pet.userservice.chat.domain.ChatDomain;
 
 import java.time.Instant;
 import java.util.ArrayDeque;
-import java.util.ArrayList;
 import java.util.Deque;
 import java.util.List;
 import java.util.UUID;
@@ -19,9 +18,20 @@ public class ChatSession {
 
 	private final Deque<Turn> history = new ArrayDeque<>();
 
-	public ChatSession() {
-		this.sessionId = UUID.randomUUID().toString();
+	public ChatSession(String sessionId) {
+		this.sessionId = sessionId;
 		this.createdAt = Instant.now();
+	}
+
+	private ChatSession(String sessionId, Instant createdAt, ChatDomain domain, List<Turn> turns) {
+		this.sessionId = sessionId;
+		this.createdAt = createdAt;
+		this.domain = domain;
+		history.addAll(turns);
+	}
+
+	public static ChatSession restored(String sessionId, Instant createdAt, ChatDomain domain, List<Turn> turns) {
+		return new ChatSession(sessionId, createdAt, domain, turns);
 	}
 
 	public String getSessionId() {
@@ -38,6 +48,10 @@ public class ChatSession {
 
 	public void setDomain(ChatDomain domain) {
 		this.domain = domain;
+	}
+
+	public boolean hasMessages() {
+		return !history.isEmpty();
 	}
 
 	public List<Turn> historySnapshot() {

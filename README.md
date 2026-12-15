@@ -66,8 +66,11 @@ Backend-only live chat: clients open a WebSocket, pick one of five **domains**, 
 | WebSocket | `ws://localhost:8080/ws/chat` (`app.chat.websocket-path`) |
 | Domains REST | `GET /api/chat/domains` |
 | AI | Spring AI 2.1 Ollama (`OLLAMA_BASE_URL`, optional `OLLAMA_CHAT_MODEL`) |
+| Memory | H2 tables `chat_conversation` / `chat_message` (file DB under `data/`) |
 
 Run [Ollama](https://ollama.com) locally and pull a model (e.g. `ollama pull llama3.2:3b`) before `bootRun` for live replies; tests use a mocked `ChatModel`.
+
+**Persistence:** Each chat gets a `sessionId` (UUID). Turns are stored in H2 so history survives disconnect and app restart. Save `sessionId` from `HELLO`, then after reconnect send `{"type":"HELLO","sessionId":"<uuid>"}` to load history (`HISTORY_SYNC`) and continue chatting. Domain is restored from DB; it cannot change after the first user message (`DOMAIN_LOCKED`).
 
 ### High-level architecture
 
@@ -118,13 +121,14 @@ sequenceDiagram
 |------|--------|
 | `SELECT_DOMAIN` | `domain` (enum id) |
 | `USER_MESSAGE` | `content` (string; alias `text`) |
-| `HELLO` | optional refresh |
+| `HELLO` | optional refresh; optional `sessionId` to **resume** a persisted chat |
 
 **Outbound (server → client)**
 
 | Type | Fields |
 |------|--------|
 | `HELLO` | `sessionId`, `domains[]` `{id,label}` |
+| `HISTORY_SYNC` | `sessionId`, `domain`, `messages[]` `{role, content, timestamp}` (last N messages) |
 | `DOMAIN_ACK` | `domain` |
 | `BOT_MESSAGE` | `content`, `timestamp` (ISO-8601 UTC) |
 | `ERROR` | `code`, `text` |
@@ -136,7 +140,7 @@ Example sequence after connect:
 3. `{"type":"USER_MESSAGE","content":"How often should I feed an adult cat?"}`
 4. `DOMAIN_ACK` then `BOT_MESSAGE`
 
-**Limits** (`app.chat` in `application.yml`): `max-history-messages` (50), `max-user-message-chars` (2000), `max-response-chars` (600), `messages-per-minute` (20).
+**Limits** (`app.chat` in `application.yml`): `max-history-messages` (50, AI prompt window), `max-history-sync-messages` (20, `HISTORY_SYNC` payload), `max-user-message-chars` (2000), `max-response-chars` (600), `messages-per-minute` (20).
 
 ### Manual testing from the command line
 
@@ -175,7 +179,17 @@ Expect a `HELLO` JSON frame with `sessionId` and five `domains`. Then paste one 
 {"type":"USER_MESSAGE","content":"What does a yield sign mean?"}
 ```
 
-Expect `DOMAIN_ACK`, then `BOT_MESSAGE` with `content` and `timestamp`. Send another `USER_MESSAGE` on the same connection to verify session memory.
+Expect `DOMAIN_ACK`, then `BOT_MESSAGE` with `content` and `timestamp`. Send another `USER_MESSAGE` on the same connection to verify in-connection memory.
+
+**4. Resume after disconnect (wscat)**
+
+Copy `sessionId` from the first `HELLO`, exit wscat, reconnect, then send:
+
+```json
+{"type":"HELLO","sessionId":"550e8400-e29b-41d4-a716-446655440000"}
+```
+
+Expect another `HELLO` (same id), then `HISTORY_SYNC` with prior messages. Send `USER_MESSAGE` without `SELECT_DOMAIN` if domain was already chosen.
 
 **Troubleshooting**
 
@@ -183,6 +197,8 @@ Expect `DOMAIN_ACK`, then `BOT_MESSAGE` with `content` and `timestamp`. Send ano
 - Ollama not running or model not pulled → `ERROR` with code `AI_ERROR` (check logs; `curl http://localhost:11434/api/tags`).
 - Wrong model name → match `ollama list` with `OLLAMA_CHAT_MODEL` / `spring.ai.ollama.chat.model`.
 - Too many messages → `RATE_LIMIT`.
+- Unknown `sessionId` on resume → `SESSION_NOT_FOUND`.
+- `SELECT_DOMAIN` after chat started → `DOMAIN_LOCKED`.
 
 ## REST API
 
@@ -453,7 +469,8 @@ Invoke-RestMethod http://localhost:8080/api/users
 |------|---------|
 | `UserServiceApplicationTests` | Smoke test that the Spring context loads |
 | `UserControllerIntegrationTest` | `MockMvc` integration test: create user (201), list users (200), assert JSON fields |
-| `ChatWebSocketIntegrationTest` | Auto HELLO on connect → SELECT_DOMAIN → USER_MESSAGE (`content` / `text` alias) with mocked `ChatModel` |
+| `ChatWebSocketIntegrationTest` | HELLO → SELECT_DOMAIN → USER_MESSAGE; resume via HELLO `sessionId` + `HISTORY_SYNC`; mocked `ChatModel` |
+| `ChatMemoryServiceTest` | H2 persistence: create, append turns, load, empty delete |
 | `DomainPromptProviderTest` | Domain-specific system prompts |
 
 ## Design notes
