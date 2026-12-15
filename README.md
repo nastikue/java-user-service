@@ -59,15 +59,15 @@ The `User` entity includes `firstName`, `lastName`, `email`, `birthDate` (persis
 
 ## WebSocket AI live chat
 
-Backend-only live chat: clients open a WebSocket, pick one of five **domains**, then send user messages. The server keeps **session-scoped** transcript memory and replies via Spring AI (OpenAI-compatible). Compact protocol reference: **[docs/chat-websocket-api.md](docs/chat-websocket-api.md)**.
+Backend-only live chat: clients open a WebSocket, pick one of five **domains**, then send user messages. The server keeps **session-scoped** transcript memory and replies via Spring AI (**Ollama**). Compact protocol reference: **[docs/chat-websocket-api.md](docs/chat-websocket-api.md)**.
 
 | Item | Value |
 |------|--------|
 | WebSocket | `ws://localhost:8080/ws/chat` (`app.chat.websocket-path`) |
 | Domains REST | `GET /api/chat/domains` |
-| AI | Spring AI 2.1 OpenAI (`OPENAI_API_KEY`, optional `OPENAI_CHAT_MODEL`, `OPENAI_BASE_URL`) |
+| AI | Spring AI 2.1 Ollama (`OLLAMA_BASE_URL`, optional `OLLAMA_CHAT_MODEL`) |
 
-Set `OPENAI_API_KEY` before `bootRun` for live model calls; tests use a mocked `ChatModel`.
+Run [Ollama](https://ollama.com) locally and pull a model (e.g. `ollama pull llama3.2:3b`) before `bootRun` for live replies; tests use a mocked `ChatModel`.
 
 ### High-level architecture
 
@@ -77,7 +77,7 @@ sequenceDiagram
   participant WsHandler as ChatWebSocketHandler
   participant Session as ChatSessionStore
   participant Ai as AiChatService
-  participant OpenAI as SpringAI_ChatClient
+  participant Ollama as SpringAI_ChatClient
 
   Client->>WsHandler: connect /ws/chat
   WsHandler->>Client: HELLO + domains
@@ -88,8 +88,8 @@ sequenceDiagram
   WsHandler->>Session: append user turn
   WsHandler->>Ai: chat(sessionId)
   Ai->>Session: read full history
-  Ai->>OpenAI: system prompt + messages
-  OpenAI-->>Ai: assistant text
+  Ai->>Ollama: system prompt + messages
+  Ollama-->>Ai: assistant text
   Ai->>Session: append assistant turn
   WsHandler->>Client: BOT_MESSAGE + timestamp
 ```
@@ -140,12 +140,13 @@ Example sequence after connect:
 
 ### Manual testing from the command line
 
-Prerequisites: app running (`.\gradlew.bat bootRun`), `OPENAI_API_KEY` set for real AI replies, and [wscat](https://github.com/websockets/wscat) (`npm install -g wscat`). PowerShell, CMD, and Git Bash do not ship an interactive WebSocket REPL—**wscat** is the documented default for all three.
+Prerequisites: [Ollama](https://ollama.com) running with a pulled chat model (default `llama3.2:3b`), app running (`.\gradlew.bat bootRun`), and [wscat](https://github.com/websockets/wscat) (`npm install -g wscat`). PowerShell, CMD, and Git Bash do not ship an interactive WebSocket REPL—**wscat** is the documented default for all three.
 
-**1. Start the app (PowerShell)**
+**1. Start Ollama and the app (PowerShell)**
 
 ```powershell
-$env:OPENAI_API_KEY = "sk-..."
+ollama pull llama3.2:3b
+# optional: $env:OLLAMA_CHAT_MODEL = "qwen2.5:3b"
 cd c:\projects\java\java-user-service
 .\gradlew.bat bootRun
 ```
@@ -179,7 +180,8 @@ Expect `DOMAIN_ACK`, then `BOT_MESSAGE` with `content` and `timestamp`. Send ano
 **Troubleshooting**
 
 - `USER_MESSAGE` before `SELECT_DOMAIN` → `ERROR` with code `DOMAIN_REQUIRED`.
-- Missing or invalid OpenAI key → `ERROR` with code `AI_ERROR` (check logs).
+- Ollama not running or model not pulled → `ERROR` with code `AI_ERROR` (check logs; `curl http://localhost:11434/api/tags`).
+- Wrong model name → match `ollama list` with `OLLAMA_CHAT_MODEL` / `spring.ai.ollama.chat.model`.
 - Too many messages → `RATE_LIMIT`.
 
 ## REST API

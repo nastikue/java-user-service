@@ -116,7 +116,15 @@ Configured under `app.chat` in `application.yml`:
 
 ## AI configuration
 
-Set `OPENAI_API_KEY` (or `spring.ai.openai.api-key`) and optional `OPENAI_CHAT_MODEL`. The service uses Spring AI **2.1** `ChatClient` / `ChatModel` with options from `spring.ai.openai.chat.options` in `application.yml`.
+The service uses Spring AI **2.1** (`spring-ai-starter-model-ollama`) with `ChatClient` / `ChatModel` against a local **Ollama** server.
+
+| Variable / property | Default | Meaning |
+|---------------------|---------|---------|
+| `OLLAMA_BASE_URL` / `spring.ai.ollama.base-url` | `http://localhost:11434` | Ollama API |
+| `OLLAMA_CHAT_MODEL` / `spring.ai.ollama.chat.model` | `llama3.2:3b` | Model tag (must exist in `ollama list`) |
+| `spring.ai.ollama.chat.num-predict` | `150` | Max generated tokens (brevity) |
+
+No API key is required for local Ollama. See [README — WebSocket AI live chat](../README.md#websocket-ai-live-chat) for install and `wscat` testing.
 
 ## Manual testing
 

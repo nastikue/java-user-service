@@ -1,7 +1,7 @@
 package com.pet.userservice.chat;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.json.JsonMapper;
 import com.pet.userservice.chat.config.ChatProperties;
 import com.pet.userservice.chat.model.ChatFrames;
 import org.junit.jupiter.api.Test;
@@ -42,7 +42,8 @@ class ChatWebSocketIntegrationTest {
 	@Autowired
 	private ChatProperties chatProperties;
 
-	private final ObjectMapper objectMapper = new ObjectMapper();
+	@Autowired
+	private JsonMapper jsonMapper;
 
 	@MockitoBean
 	private ChatModel chatModel;
@@ -72,7 +73,7 @@ class ChatWebSocketIntegrationTest {
 		connected.get(5, TimeUnit.SECONDS);
 		waitForFrames(inbound, 1);
 
-		JsonNode hello = objectMapper.readTree(inbound.get(0));
+		JsonNode hello = jsonMapper.readTree(inbound.get(0));
 		assertThat(hello.get("type").asText()).isEqualTo("HELLO");
 		assertThat(hello.get("sessionId").asText()).isNotBlank();
 		assertThat(hello.get("domains").isArray()).isTrue();
@@ -83,11 +84,11 @@ class ChatWebSocketIntegrationTest {
 
 		waitForFrames(inbound, 3);
 
-		JsonNode domainAck = objectMapper.readTree(inbound.get(1));
+		JsonNode domainAck = jsonMapper.readTree(inbound.get(1));
 		assertThat(domainAck.get("type").asText()).isEqualTo("DOMAIN_ACK");
 		assertThat(domainAck.get("domain").asText()).isEqualTo("GENERAL");
 
-		JsonNode bot = objectMapper.readTree(inbound.get(2));
+		JsonNode bot = jsonMapper.readTree(inbound.get(2));
 		assertThat(bot.get("type").asText()).isEqualTo(ChatFrames.Type.BOT_MESSAGE.name());
 		assertThat(bot.get("content").asText()).isEqualTo("Mock assistant reply");
 		assertThat(bot.get("timestamp").asText()).isNotBlank();
@@ -116,7 +117,7 @@ class ChatWebSocketIntegrationTest {
 		socketSession.sendMessage(new TextMessage("{\"type\":\"USER_MESSAGE\",\"text\":\"Feeding tips?\"}"));
 		waitForFrames(inbound, 3);
 
-		JsonNode bot = objectMapper.readTree(inbound.get(2));
+		JsonNode bot = jsonMapper.readTree(inbound.get(2));
 		assertThat(bot.get("content").asText()).isEqualTo("Alias ok");
 
 		socketSession.close();

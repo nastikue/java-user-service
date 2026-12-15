@@ -1,7 +1,9 @@
 spring:
   ai:
-    openai:
-      api-key: test-key
+    ollama:
+      base-url: http://localhost:11434
+      chat:
+        model: test-model
   datasource:
     url: jdbc:h2:mem:userdb-test;DB_CLOSE_DELAY=-1
     driver-class-name: org.h2.Driver

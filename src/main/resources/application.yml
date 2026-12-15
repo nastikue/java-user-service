@@ -31,14 +31,12 @@ spring:
           starttls:
             enable: true
   ai:
-    openai:
-      api-key: ${OPENAI_API_KEY:}
-      base-url: ${OPENAI_BASE_URL:https://api.openai.com}
+    ollama:
+      base-url: ${OLLAMA_BASE_URL:http://localhost:11434}
       chat:
-        options:
-          model: ${OPENAI_CHAT_MODEL:gpt-4.1-mini}
-          temperature: 0.5
-          max-tokens: 150
+        model: ${OLLAMA_CHAT_MODEL:llama3.2:3b}
+        temperature: 0.5
+        num-predict: 150
 
 server:
   port: 8080

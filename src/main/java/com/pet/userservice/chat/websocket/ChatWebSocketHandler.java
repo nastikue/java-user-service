@@ -1,6 +1,6 @@
 package com.pet.userservice.chat.websocket;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 import com.pet.userservice.chat.config.ChatProperties;
 import com.pet.userservice.chat.domain.ChatDomain;
 import com.pet.userservice.chat.model.ChatFrames;
@@ -28,7 +28,7 @@ public class ChatWebSocketHandler extends TextWebSocketHandler {
 
 	private static final Logger log = LoggerFactory.getLogger(ChatWebSocketHandler.class);
 
-	private final ObjectMapper objectMapper = new ObjectMapper().findAndRegisterModules();
+	private final JsonMapper jsonMapper;
 
 	private final ChatProperties chatProperties;
 
@@ -39,10 +39,12 @@ public class ChatWebSocketHandler extends TextWebSocketHandler {
 	private final AiChatService aiChatService;
 
 	public ChatWebSocketHandler(
+			JsonMapper jsonMapper,
 			ChatProperties chatProperties,
 			ChatSessionStore sessionStore,
 			ChatMessageRateLimiter rateLimiter,
 			AiChatService aiChatService) {
+		this.jsonMapper = jsonMapper;
 		this.chatProperties = chatProperties;
 		this.sessionStore = sessionStore;
 		this.rateLimiter = rateLimiter;
@@ -64,7 +66,7 @@ public class ChatWebSocketHandler extends TextWebSocketHandler {
 	protected void handleTextMessage(WebSocketSession session, TextMessage message) throws IOException {
 		InboundFrame inbound;
 		try {
-			inbound = objectMapper.readValue(message.getPayload(), InboundFrame.class);
+			inbound = jsonMapper.readValue(message.getPayload(), InboundFrame.class);
 		}
 		catch (Exception ex) {
 			sendError(session, null, "INVALID_JSON", "Could not parse chat frame");
@@ -182,7 +184,7 @@ public class ChatWebSocketHandler extends TextWebSocketHandler {
 	}
 
 	private void send(WebSocketSession socketSession, OutboundFrame frame) throws IOException {
-		socketSession.sendMessage(new TextMessage(objectMapper.writeValueAsString(frame)));
+		socketSession.sendMessage(new TextMessage(jsonMapper.writeValueAsString(frame)));
 	}
 
 }
