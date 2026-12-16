@@ -22,8 +22,6 @@ public class CountrySyncService {
 
 	private static final Logger log = LoggerFactory.getLogger(CountrySyncService.class);
 
-	private static final int SAVE_BATCH_SIZE = 50;
-
 	private final CountryRepository countryRepository;
 	private final RestClient restClient;
 	private final CountrySyncProperties properties;
@@ -73,8 +71,8 @@ public class CountrySyncService {
 			toSave.add(country);
 		}
 
-		for (int offset = 0; offset < toSave.size(); offset += SAVE_BATCH_SIZE) {
-			int end = Math.min(offset + SAVE_BATCH_SIZE, toSave.size());
+		for (int offset = 0; offset < toSave.size(); offset += CountrySyncConstants.SAVE_BATCH_SIZE) {
+			int end = Math.min(offset + CountrySyncConstants.SAVE_BATCH_SIZE, toSave.size());
 			countryRepository.saveAll(toSave.subList(offset, end));
 		}
 
@@ -87,7 +85,7 @@ public class CountrySyncService {
 		if (itemCount == 0) {
 			return 0;
 		}
-		return (itemCount + SAVE_BATCH_SIZE - 1) / SAVE_BATCH_SIZE;
+		return (itemCount + CountrySyncConstants.SAVE_BATCH_SIZE - 1) / CountrySyncConstants.SAVE_BATCH_SIZE;
 	}
 
 }

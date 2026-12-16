@@ -1,6 +1,9 @@
 package com.pet.userservice.model;
 
-public final class CountryCodeFormat {
+/**
+ * ISO 3166-1 alpha-2 country code rules. Used by API and persistence validation.
+ */
+public final class CountryCodeConstants {
 
 	public static final String REGEXP = "^[A-Z]{2}$";
 
@@ -8,7 +11,7 @@ public final class CountryCodeFormat {
 
 	public static final int LENGTH = 2;
 
-	private CountryCodeFormat() {
+	private CountryCodeConstants() {
 	}
 
 }

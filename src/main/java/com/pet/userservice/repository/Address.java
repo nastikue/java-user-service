@@ -6,7 +6,7 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
-import com.pet.userservice.model.CountryCodeFormat;
+import com.pet.userservice.model.CountryCodeConstants;
 import com.pet.userservice.model.PostalCodeConstants;
 
 import jakarta.validation.constraints.NotBlank;
@@ -59,8 +59,8 @@ public class Address {
 	*/
 
 	@NotBlank
-	@Size(min = CountryCodeFormat.LENGTH, max = CountryCodeFormat.LENGTH)
-	@Column(nullable = false, length = CountryCodeFormat.LENGTH)
+	@Size(min = CountryCodeConstants.LENGTH, max = CountryCodeConstants.LENGTH)
+	@Column(nullable = false, length = CountryCodeConstants.LENGTH)
 	private String country;
 	// additional list table with countries
 	// schedule job that at 0:0 UTC make sync with external service (test - timer in 3 min); source: REST Countries

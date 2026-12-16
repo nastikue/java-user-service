@@ -13,7 +13,7 @@ public record AddressRequest(
 		@Pattern(regexp = PostalCodeConstants.REGEXP, message = PostalCodeConstants.MESSAGE)
 		String postalCode,
 		@NotBlank
-		@Size(min = CountryCodeFormat.LENGTH, max = CountryCodeFormat.LENGTH)
-		@Pattern(regexp = CountryCodeFormat.REGEXP, message = CountryCodeFormat.MESSAGE)
+		@Size(min = CountryCodeConstants.LENGTH, max = CountryCodeConstants.LENGTH)
+		@Pattern(regexp = CountryCodeConstants.REGEXP, message = CountryCodeConstants.MESSAGE)
 		String country) {
 }

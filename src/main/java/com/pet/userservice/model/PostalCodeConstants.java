@@ -3,7 +3,6 @@ package com.pet.userservice.model;
 /**
  * Shared postal code rules (e.g. US ZIP: 5 digits or ZIP+4). Used by API and persistence validation.
  */
-// RENAMED to constants
 public final class PostalCodeConstants {
 
 	public static final String REGEXP = "^\\d{5}(-\\d{4})?$";
