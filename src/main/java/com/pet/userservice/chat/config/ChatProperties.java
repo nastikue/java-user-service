@@ -5,17 +5,17 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 @ConfigurationProperties(prefix = "app.chat")
 public class ChatProperties {
 
-	private String websocketPath = "/ws/chat";
+	private String websocketPath;
 
-	private int maxHistoryMessages = 50;
+	private int maxHistoryMessages;
 
-	private int maxUserMessageChars = 2000;
+	private int maxUserMessageChars;
 
-	private int maxResponseChars = 600;
+	private int maxResponseChars;
 
-	private int messagesPerMinute = 20;
+	private int messagesPerMinute;
 
-	private int maxHistorySyncMessages = 20;
+	private int maxHistorySyncMessages;
 
 	public String getWebsocketPath() {
 		return websocketPath;

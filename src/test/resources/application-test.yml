@@ -25,6 +25,7 @@ app:
     max-user-message-chars: 500
     max-response-chars: 200
     messages-per-minute: 60
+    max-history-sync-messages: 20
   registration:
     public-base-url: http://localhost:8080
     gmail:

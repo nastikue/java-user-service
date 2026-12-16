@@ -23,9 +23,9 @@ public class CountrySyncProperties {
 
 	public static class Sync {
 
-		private boolean onStartup = true;
+		private boolean onStartup;
 
-		private boolean scheduleEnabled = true;
+		private boolean scheduleEnabled;
 
 		private String scheduleCron;
 

@@ -140,7 +140,7 @@ Example sequence after connect:
 3. `{"type":"USER_MESSAGE","content":"How often should I feed an adult cat?"}`
 4. `DOMAIN_ACK` then `BOT_MESSAGE`
 
-**Limits** (`app.chat` in `application.yml`): `max-history-messages` (50, AI prompt window), `max-history-sync-messages` (20, `HISTORY_SYNC` payload), `max-user-message-chars` (2000), `max-response-chars` (600), `messages-per-minute` (20).
+**Limits:** All chat limits (`max-history-messages`, `max-history-sync-messages`, `max-user-message-chars`, `max-response-chars`, `messages-per-minute`) are defined under `app.chat` in [`src/main/resources/application.yml`](src/main/resources/application.yml). See [`docs/chat-websocket-api.md`](docs/chat-websocket-api.md) for what each property controls.
 
 ### Manual testing from the command line
 

@@ -7,9 +7,9 @@ import java.time.Duration;
 @ConfigurationProperties(prefix = "app.registration")
 public class RegistrationProperties {
 
-	private String publicBaseUrl = "http://localhost:8080";
+	private String publicBaseUrl;
 
-	private Duration verificationTokenTtl = Duration.ofHours(24);
+	private Duration verificationTokenTtl;
 
 	private Gmail gmail = new Gmail();
 
@@ -42,7 +42,7 @@ public class RegistrationProperties {
 		/**
 		 * Display name and reply-to label; must match spring.mail.username for Gmail SMTP.
 		 */
-		private String fromAddress = "";
+		private String fromAddress;
 
 		public String getFromAddress() {
 			return fromAddress;

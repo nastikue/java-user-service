@@ -124,17 +124,17 @@ Unknown properties are ignored on inbound frames.
 
 Common error codes: `INVALID_JSON`, `MISSING_TYPE`, `UNKNOWN_DOMAIN`, `DOMAIN_REQUIRED`, `DOMAIN_LOCKED`, `SESSION_NOT_FOUND`, `EMPTY_MESSAGE`, `MESSAGE_TOO_LONG`, `RATE_LIMIT`, `AI_ERROR`, `NO_SESSION`, `UNSUPPORTED_TYPE`.
 
-## Limits (defaults)
+## Limits
 
-Configured under `app.chat` in `application.yml`:
+Default values are authoritative in `src/main/resources/application.yml` under `app.chat`. The test profile overrides some keys in `src/test/resources/application-test.yml`.
 
-| Property | Default | Meaning |
-|----------|---------|---------|
-| `max-history-messages` | 50 | Turns used in the AI prompt (in-memory window) |
-| `max-history-sync-messages` | 20 | Max messages in `HISTORY_SYNC` |
-| `max-user-message-chars` | 2000 | Max user message length |
-| `max-response-chars` | 600 | Truncated assistant reply |
-| `messages-per-minute` | 20 | Per-session rate limit |
+| Property | Meaning |
+|----------|---------|
+| `max-history-messages` | Turns used in the AI prompt (in-memory window) |
+| `max-history-sync-messages` | Max messages in `HISTORY_SYNC` |
+| `max-user-message-chars` | Max user message length |
+| `max-response-chars` | Truncated assistant reply |
+| `messages-per-minute` | Per-session rate limit |
 
 ## AI configuration
 
